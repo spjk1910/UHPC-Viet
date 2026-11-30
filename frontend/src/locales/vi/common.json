@@ -130,7 +130,6 @@
   "productsPage": {
     "suggestions": "Sản phẩm gợi ý",
     "noSuggestions": "Không tìm thấy sản phẩm phù hợp.",
-    "searchHint": "Có thể tìm bằng tiếng Việt hoặc tiếng Anh. Gợi ý vẫn hiển thị theo ngôn ngữ đang chọn; có thể nhập tiếng Việt không dấu.",
     "clearSearch": "Xóa tìm kiếm",
     "results": "{{count}} kết quả",
     "forQuery": "cho “{{query}}”",

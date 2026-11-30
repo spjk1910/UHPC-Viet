@@ -92,7 +92,7 @@ function CardGridSection({
       <div className="site-container">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-brand-600">
+            <p className="mb-3 text-base font-extrabold uppercase tracking-[0.16em] text-brand-600">
               {eyebrow}
             </p>
 

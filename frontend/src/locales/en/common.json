@@ -130,7 +130,6 @@
   "productsPage": {
     "suggestions": "Suggested products",
     "noSuggestions": "No matching products found.",
-    "searchHint": "Search in English or Vietnamese. Suggestions stay in your selected language; Vietnamese accents are optional.",
     "clearSearch": "Clear search",
     "results": "{{count}} results",
     "forQuery": "for “{{query}}”",

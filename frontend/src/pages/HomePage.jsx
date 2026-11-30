@@ -97,7 +97,7 @@ function HomePage() {
           />
 
           <div className="py-2">
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-brand-600">
+            <p className="mb-2 text-base font-extrabold uppercase tracking-[0.14em] text-brand-600">
               {t('home.story.eyebrow')}
             </p>
             <h2 className="text-xl font-bold leading-tight text-dark sm:text-2xl">
@@ -140,7 +140,7 @@ function HomePage() {
         <div className="site-container relative py-4 sm:py-6">
           <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
             <div className="bg-[#c7c7c7] px-6 py-7 sm:px-8 lg:bg-transparent lg:py-9 lg:pr-14">
-              <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-brand-600">
+              <p className="mb-2 text-base font-extrabold uppercase tracking-[0.14em] text-brand-600">
                 {t('home.whyChoose.eyebrow')}
               </p>
               <h2 className="max-w-52 text-xl font-bold leading-tight text-dark sm:text-2xl">
@@ -181,7 +181,7 @@ function HomePage() {
       <section className="bg-brand-50">
         <div className="site-container grid gap-10 py-14 md:grid-cols-2 md:items-center md:py-20">
           <div>
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-brand-600">
+              <p className="mb-3 text-base font-extrabold uppercase tracking-[0.16em] text-brand-600">
               {t('home.contact.eyebrow')}
             </p>
             <h2 className="section-title">{t('home.contact.title')}</h2>

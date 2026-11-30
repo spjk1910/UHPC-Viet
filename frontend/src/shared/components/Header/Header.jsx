@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -28,6 +28,32 @@ function Header() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
   const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1)
+  const searchPanelRef = useRef(null)
+  const desktopSearchButtonRef = useRef(null)
+  const mobileSearchButtonRef = useRef(null)
+
+  useEffect(() => {
+    if (!searchOpen) return undefined
+
+    const handleOutsidePointerDown = (event) => {
+      const target = event.target
+      const clickedSearchButton = [desktopSearchButtonRef, mobileSearchButtonRef]
+        .some((buttonRef) => buttonRef.current?.contains(target))
+      if (!searchPanelRef.current?.contains(target) && !clickedSearchButton) {
+        setSearchOpen(false)
+      }
+    }
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') setSearchOpen(false)
+    }
+
+    document.addEventListener('pointerdown', handleOutsidePointerDown)
+    document.addEventListener('keydown', handleEscape)
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsidePointerDown)
+      document.removeEventListener('keydown', handleEscape)
+    }
+  }, [searchOpen])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -199,6 +225,7 @@ function Header() {
           <div className="h-8 w-px bg-gray-200" />
 
           <button
+            ref={desktopSearchButtonRef}
             type="button"
             aria-label={t('header.search')}
             onClick={() => setSearchOpen(!searchOpen)}
@@ -221,6 +248,7 @@ function Header() {
         <div className="flex items-center gap-3 xl:hidden">
           <LanguageSwitcher />
           <button
+            ref={mobileSearchButtonRef}
             type="button"
             aria-label={t('search.search')}
             aria-expanded={searchOpen}
@@ -308,6 +336,7 @@ function Header() {
       {/* Search panel */}
       {searchOpen && (
         <form
+          ref={searchPanelRef}
           onSubmit={handleSearch}
           className="site-container flex gap-2 border-t border-gray-100 py-3 sm:gap-3 sm:py-4"
         >

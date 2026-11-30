@@ -258,7 +258,6 @@ function ProductsPage() {
                 )}
               </div>
             )}
-            <p className="mt-2 text-xs text-concrete">{t('productsPage.searchHint')}</p>
           </div>
 
           {error && products.length > 0 && (

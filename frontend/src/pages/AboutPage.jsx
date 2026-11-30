@@ -52,7 +52,7 @@ function AboutPage() {
       <section className="bg-white py-10 sm:py-14 lg:py-16">
         <div className="site-container grid items-center gap-8 md:grid-cols-[minmax(0,1.05fr)_minmax(300px,0.95fr)] md:gap-12 lg:gap-16">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-600">
+            <p className="text-base font-extrabold uppercase tracking-[0.16em] text-brand-600">
               {t('aboutPage.company.eyebrow')}
             </p>
             <h2 className="mt-3 max-w-2xl text-2xl font-bold leading-tight text-dark sm:text-3xl">
@@ -77,7 +77,7 @@ function AboutPage() {
       <section className="bg-brand-50 py-9 sm:py-11">
         <div className="site-container">
           <div className="mb-6 text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-700">
+            <p className="text-base font-extrabold uppercase tracking-[0.16em] text-brand-700">
               {t('aboutPage.values.eyebrow')}
             </p>
             <h2 className="mt-2 text-2xl font-bold text-dark sm:text-3xl">
@@ -110,7 +110,7 @@ function AboutPage() {
       <section className="bg-white py-10 sm:py-14 lg:py-16">
         <div className="site-container grid items-center gap-8 md:grid-cols-2 md:gap-12 lg:gap-16">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-600">
+            <p className="text-base font-extrabold uppercase tracking-[0.16em] text-brand-600">
               {t('aboutPage.capabilities.eyebrow')}
             </p>
             <h2 className="mt-3 text-2xl font-bold leading-tight text-dark sm:text-3xl">
@@ -147,7 +147,7 @@ function AboutPage() {
       <section className="bg-dark py-9 text-white sm:py-11">
         <div className="site-container flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-100">
+            <p className="text-base font-extrabold uppercase tracking-[0.16em] text-brand-100">
               {t('aboutPage.contact.eyebrow')}
             </p>
             <h2 className="mt-2 text-xl font-bold sm:text-2xl">
