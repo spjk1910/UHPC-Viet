@@ -23,7 +23,7 @@ function AdminRoute({ children }) {
   }, [])
 
   if (status === 'checking') {
-    return <main className="site-container py-20 text-center">Checking admin session...</main>
+    return <main className="site-container py-20 text-center">Đang kiểm tra phiên quản trị...</main>
   }
 
   if (status === 'unauthorized') {
@@ -33,7 +33,7 @@ function AdminRoute({ children }) {
   if (status === 'error') {
     return (
       <main className="site-container py-20 text-center text-red-700">
-        Unable to verify the admin session. Refresh the page to try again.
+        Không thể xác minh phiên quản trị. Vui lòng tải lại trang để thử lại.
       </main>
     )
   }

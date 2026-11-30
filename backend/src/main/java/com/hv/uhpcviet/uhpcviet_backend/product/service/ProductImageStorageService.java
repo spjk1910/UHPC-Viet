@@ -2,13 +2,10 @@ package com.hv.uhpcviet.uhpcviet_backend.product.service;
 
 import com.hv.uhpcviet.uhpcviet_backend.exception.BadRequestException;
 import com.hv.uhpcviet.uhpcviet_backend.exception.ResourceNotFoundException;
-import io.minio.BucketExistsArgs;
 import io.minio.GetObjectArgs;
-import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
-import io.minio.SetBucketPolicyArgs;
 import io.minio.errors.ErrorResponseException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -25,26 +22,18 @@ public class ProductImageStorageService {
     private static final long MAX_IMAGE_SIZE_BYTES = 10L * 1024 * 1024;
     private static final String PRODUCT_IMAGE_PATH = "/api/products/images/";
 
-    private final MinioClient adminClient;
-    private final MinioClient uploadClient;
+    private final MinioClient storageClient;
     private final String bucket;
     private final String publicUrl;
-    private volatile boolean bucketInitialized;
 
     public ProductImageStorageService(
             @Value("${minio.endpoint}") String endpoint,
-            @Value("${minio.admin-access-key}") String adminAccessKey,
-            @Value("${minio.admin-secret-key}") String adminSecretKey,
             @Value("${minio.access-key}") String accessKey,
             @Value("${minio.secret-key}") String secretKey,
             @Value("${minio.bucket}") String bucket,
             @Value("${minio.public-url}") String publicUrl
     ) {
-        this.adminClient = MinioClient.builder()
-                .endpoint(endpoint)
-                .credentials(adminAccessKey, adminSecretKey)
-                .build();
-        this.uploadClient = MinioClient.builder()
+        this.storageClient = MinioClient.builder()
                 .endpoint(endpoint)
                 .credentials(accessKey, secretKey)
                 .build();
@@ -65,8 +54,7 @@ public class ProductImageStorageService {
             String extension = getImageExtension(image.getContentType(), imageBytes);
             String objectName = UUID.randomUUID() + extension;
 
-            ensureBucket();
-            uploadClient.putObject(
+            storageClient.putObject(
                     PutObjectArgs.builder()
                             .bucket(bucket)
                             .object(objectName)
@@ -106,7 +94,7 @@ public class ProductImageStorageService {
             throw new ResourceNotFoundException("Product image not found");
         }
 
-        try (var image = adminClient.getObject(
+        try (var image = storageClient.getObject(
                 GetObjectArgs.builder()
                         .bucket(bucket)
                         .object(objectName)
@@ -129,7 +117,7 @@ public class ProductImageStorageService {
         }
 
         try {
-            adminClient.removeObject(
+            storageClient.removeObject(
                     RemoveObjectArgs.builder()
                             .bucket(bucket)
                             .object(objectName)
@@ -218,44 +206,6 @@ public class ProductImageStorageService {
             return ".webp";
         }
         throw new BadRequestException("Only JPEG, PNG, and WebP images are supported");
-    }
-
-    private void ensureBucket() throws Exception {
-        if (bucketInitialized) {
-            return;
-        }
-
-        synchronized (this) {
-            if (bucketInitialized) {
-                return;
-            }
-
-            boolean exists = adminClient.bucketExists(
-                    BucketExistsArgs.builder().bucket(bucket).build());
-            if (!exists) {
-                adminClient.makeBucket(MakeBucketArgs.builder().bucket(bucket).build());
-            }
-            adminClient.setBucketPolicy(
-                    SetBucketPolicyArgs.builder()
-                            .bucket(bucket)
-                            .config(publicReadPolicy())
-                            .build());
-            bucketInitialized = true;
-        }
-    }
-
-    private String publicReadPolicy() {
-        return """
-                {
-                  "Version": "2012-10-17",
-                  "Statement": [{
-                    "Effect": "Allow",
-                    "Principal": {"AWS": ["*"]},
-                    "Action": ["s3:GetObject"],
-                    "Resource": ["arn:aws:s3:::%s/*"]
-                  }]
-                }
-                """.formatted(bucket);
     }
 
     private boolean hasPrefix(byte[] bytes, int... signature) {

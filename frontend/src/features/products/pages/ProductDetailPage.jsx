@@ -253,11 +253,30 @@ function ProductDetailPage() {
                     })}
                   </div>
                 ) : Array.isArray(selectedVariant) ? (
-                  <ul className="space-y-2">
-                    {selectedVariant.map((value, index) => (
-                      <li key={`${value}-${index}`}>{String(value)}</li>
-                    ))}
-                  </ul>
+                  <div className="space-y-3">
+                    {selectedVariant.map((specification, index) => {
+                      const isSpecification = specification && typeof specification === 'object'
+                        && !Array.isArray(specification)
+                      const label = isSpecification
+                        ? specification.name ?? specification.key ?? ''
+                        : ''
+                      const value = getLocalizedData(isSpecification ? specification.value : specification)
+
+                      return (
+                        <div
+                          key={`${label || 'specification'}-${index}`}
+                          className="flex items-start justify-between gap-4 border-b border-gray-100 pb-3 last:border-0 last:pb-0"
+                        >
+                          {label && <span>{t(`productDetail.specs.${label}`, label)}</span>}
+                          <span className="text-right font-medium text-dark">
+                            {value !== null && typeof value === 'object'
+                              ? JSON.stringify(value)
+                              : String(value ?? '')}
+                          </span>
+                        </div>
+                      )
+                    })}
+                  </div>
                 ) : selectedVariant ? (
                   <p>{String(selectedVariant)}</p>
                 ) : (

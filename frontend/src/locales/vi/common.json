@@ -128,6 +128,17 @@
     }
   },
   "productsPage": {
+    "suggestions": "Sản phẩm gợi ý",
+    "noSuggestions": "Không tìm thấy sản phẩm phù hợp.",
+    "searchHint": "Có thể tìm bằng tiếng Việt hoặc tiếng Anh. Gợi ý vẫn hiển thị theo ngôn ngữ đang chọn; có thể nhập tiếng Việt không dấu.",
+    "clearSearch": "Xóa tìm kiếm",
+    "results": "{{count}} kết quả",
+    "forQuery": "cho “{{query}}”",
+    "emptyHint": "Thử từ khóa khác hoặc xóa bộ lọc.",
+    "clearFilters": "Xóa bộ lọc",
+    "pagination": "Các trang sản phẩm",
+    "previousPage": "Trước",
+    "nextPage": "Tiếp",
     "eyebrow": "Sản phẩm của chúng tôi",
     "title": "Sản phẩm",
     "description": "Khám phá các sản phẩm UHPC-Việt được thiết kế bền chắc, chính xác và tinh tế cho nhiều ứng dụng bê tông.",

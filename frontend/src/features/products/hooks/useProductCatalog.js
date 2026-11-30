@@ -6,6 +6,7 @@ import { getProductNavigation } from '../services/productService'
 function useProductCatalog() {
   const { i18n } = useTranslation()
   const locale = i18n.resolvedLanguage?.startsWith('en') ? 'en' : 'vi'
+  const alternateLocale = locale === 'en' ? 'vi' : 'en'
   const fallbackCategories = useMemo(() => {
     const localizedCategories = i18n.getResource(locale, 'common', 'categories') ?? {}
 
@@ -45,6 +46,11 @@ function useProductCatalog() {
     ...product,
     categorySlug: product.productType,
     categoryName: i18n.t(`categories.${product.productType}`, product.productType),
+    searchCategoryName: i18n.getResource(
+      alternateLocale,
+      'common',
+      `categories.${product.productType}`,
+    ) ?? product.productType,
   }))
   const categories = fallbackCategories.map((category) => ({
     ...category,

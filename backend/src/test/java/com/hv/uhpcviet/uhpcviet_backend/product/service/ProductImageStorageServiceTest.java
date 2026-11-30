@@ -45,7 +45,7 @@ class ProductImageStorageServiceTest {
     void rewritesLegacyBucketUrlsToSameOriginImagePaths() {
         String objectName = "9c02fb93-c9f0-49d5-b7a5-04c1248c2c75.webp";
         ProductImageStorageService storage = new ProductImageStorageService(
-                PUBLIC_URL, "admin", "admin-secret", "upload", "upload-secret", BUCKET, PUBLIC_URL);
+                PUBLIC_URL, "upload", "upload-secret", BUCKET, PUBLIC_URL);
 
         assertEquals(
                 "/api/products/images/" + objectName,

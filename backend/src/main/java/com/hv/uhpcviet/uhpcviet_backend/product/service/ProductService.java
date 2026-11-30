@@ -14,6 +14,9 @@ import com.hv.uhpcviet.uhpcviet_backend.product.entity.ProductModel;
 import com.hv.uhpcviet.uhpcviet_backend.product.entity.ProductType;
 import com.hv.uhpcviet.uhpcviet_backend.product.repository.ProductRepository;
 import jakarta.persistence.EntityManager;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -50,11 +53,24 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
-    public List<ProductResponse> getAllProducts(String locale) {
+    public Page<ProductResponse> getAllProducts(String locale, Pageable pageable) {
         String validatedLocale = LocaleValidator.validate(locale);
-        return productRepository.findAllByOrderByProductIdAsc().stream()
-                .map(product -> mapToResponse(product, validatedLocale))
-                .toList();
+        Pageable boundedPage = PageRequest.of(
+                Math.max(0, pageable.getPageNumber()),
+                Math.min(100, Math.max(1, pageable.getPageSize())));
+        Page<Product> productPage = productRepository.findAllByOrderByProductIdAsc(boundedPage);
+        if (productPage.isEmpty()) {
+            return productPage.map(product -> mapToResponse(product, validatedLocale));
+        }
+
+        Map<String, Product> productsWithModels = productRepository
+                .findAllWithModelsByProductIdIn(productPage.getContent().stream()
+                        .map(Product::getProductId)
+                        .toList())
+                .stream()
+                .collect(java.util.stream.Collectors.toMap(Product::getProductId, product -> product));
+        return productPage.map(product -> mapToResponse(
+                productsWithModels.get(product.getProductId()), validatedLocale));
     }
 
     @Transactional(readOnly = true)

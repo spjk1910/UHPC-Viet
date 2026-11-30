@@ -20,8 +20,8 @@ function AdminSignInPage() {
     try {
       await signInAdmin({ username, password })
       navigate(APP_ROUTES.adminDashboard, { replace: true })
-    } catch (requestError) {
-      setError(requestError.message)
+    } catch {
+      setError('Đăng nhập thất bại. Vui lòng kiểm tra tên đăng nhập và mật khẩu.')
     } finally {
       setIsSubmitting(false)
     }
@@ -31,12 +31,12 @@ function AdminSignInPage() {
     <main className="min-h-screen bg-brand-50 px-4 py-16">
       <section className="mx-auto max-w-md rounded-2xl bg-white p-8 shadow-lg">
         <Link to="/" className="text-sm font-semibold text-brand-700">UHPC Viet</Link>
-        <h1 className="mt-6 text-3xl font-bold text-dark">Admin sign in</h1>
-        <p className="mt-2 text-sm text-concrete">Sign in to manage the product catalogue.</p>
+        <h1 className="mt-6 text-3xl font-bold text-dark">Đăng nhập quản trị</h1>
+        <p className="mt-2 text-sm text-concrete">Đăng nhập để quản lý danh mục sản phẩm.</p>
 
         <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
           <label className="block text-sm font-semibold">
-            Username
+            Tên đăng nhập
             <input
               autoComplete="username"
               required
@@ -46,7 +46,7 @@ function AdminSignInPage() {
             />
           </label>
           <label className="block text-sm font-semibold">
-            Password
+            Mật khẩu
             <div className="relative mt-2">
               <input
                 type={showPassword ? 'text' : 'password'}
@@ -59,7 +59,7 @@ function AdminSignInPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword((visible) => !visible)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                 aria-pressed={showPassword}
                 className="absolute inset-y-0 right-0 flex items-center px-3 text-concrete hover:text-dark focus-visible:outline-2 focus-visible:outline-brand-600"
               >
@@ -96,7 +96,7 @@ function AdminSignInPage() {
             disabled={isSubmitting}
             className="w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
           >
-            {isSubmitting ? 'Signing in...' : 'Sign in'}
+            {isSubmitting ? 'Đang đăng nhập...' : 'Đăng nhập'}
           </button>
         </form>
       </section>

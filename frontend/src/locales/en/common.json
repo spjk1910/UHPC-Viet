@@ -128,6 +128,17 @@
     }
   },
   "productsPage": {
+    "suggestions": "Suggested products",
+    "noSuggestions": "No matching products found.",
+    "searchHint": "Search in English or Vietnamese. Suggestions stay in your selected language; Vietnamese accents are optional.",
+    "clearSearch": "Clear search",
+    "results": "{{count}} results",
+    "forQuery": "for “{{query}}”",
+    "emptyHint": "Try a different keyword or clear your filters.",
+    "clearFilters": "Clear filters",
+    "pagination": "Product pages",
+    "previousPage": "Previous",
+    "nextPage": "Next",
     "eyebrow": "Our products",
     "title": "Products",
     "description": "Explore UHPC-Việt products designed for durable, precise, and refined concrete applications.",

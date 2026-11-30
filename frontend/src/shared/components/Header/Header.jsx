@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -10,6 +10,7 @@ import SearchIcon from '../../../assets/icons/SearchIcon'
 import LanguageSwitcher from './LanguageSwitcher'
 import ProductMegaMenu from './ProductMenu'
 import { getProductNavigation } from '../../../features/products/services/productService'
+import { highlightSearchMatches, matchesProductSearch } from '../../../features/products/utils/productSearch'
 
 function Header() {
   const { t, i18n } = useTranslation()
@@ -18,12 +19,15 @@ function Header() {
   const locale = i18n.resolvedLanguage?.startsWith('en')
     ? 'en'
     : 'vi'
+  const alternateLocale = locale === 'en' ? 'vi' : 'en'
 
   const [categories, setCategories] = useState([])
+  const [searchProducts, setSearchProducts] = useState([])
   const [productsOpen, setProductsOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
+  const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -31,16 +35,35 @@ function Header() {
     getProductNavigation(locale, controller.signal)
       .then((data) => {
         setCategories(data.categories ?? [])
+        setSearchProducts((data.products ?? []).map((product) => ({
+          ...product,
+          categoryName: i18n.getResource(
+            locale,
+            'common',
+            `categories.${product.categorySlug}`,
+          ) ?? product.categorySlug,
+          searchCategoryName: i18n.getResource(
+            alternateLocale,
+            'common',
+            `categories.${product.categorySlug}`,
+          ) ?? product.categorySlug,
+        })))
       })
       .catch((error) => {
         if (error.name !== 'AbortError') {
           console.error(error)
           setCategories([])
+          setSearchProducts([])
         }
       })
 
     return () => controller.abort()
-  }, [locale])
+  }, [i18n, locale])
+
+  const suggestions = useMemo(() => {
+    if (!searchTerm.trim()) return []
+    return searchProducts.filter((product) => matchesProductSearch(product, searchTerm))
+  }, [searchProducts, searchTerm])
 
   const navLinkClass = ({ isActive }) =>
     `relative whitespace-nowrap py-7 text-sm font-semibold transition-colors ${
@@ -64,6 +87,30 @@ function Header() {
     if (query) {
       navigate(`/products?search=${encodeURIComponent(query)}`)
       setSearchOpen(false)
+    }
+  }
+
+  const openProductSuggestion = (product) => {
+    navigate(`/products/${product.slug}`)
+    setSearchOpen(false)
+  }
+
+  const handleSearchKeyDown = (event) => {
+    if (event.key === 'Escape') {
+      setActiveSuggestionIndex(-1)
+      return
+    }
+    if (suggestions.length === 0) return
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      setActiveSuggestionIndex((index) => (index + 1) % suggestions.length)
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      setActiveSuggestionIndex((index) => (index <= 0 ? suggestions.length - 1 : index - 1))
+    } else if (event.key === 'Enter' && activeSuggestionIndex >= 0) {
+      event.preventDefault()
+      openProductSuggestion(suggestions[activeSuggestionIndex])
     }
   }
 
@@ -264,15 +311,62 @@ function Header() {
           onSubmit={handleSearch}
           className="site-container flex gap-2 border-t border-gray-100 py-3 sm:gap-3 sm:py-4"
         >
-          <input
-            aria-label={t('search.search')}
-            type="search"
-            value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
-            placeholder={t('search.search')}
-            className="min-w-0 flex-1 rounded-md border border-gray-200 px-3 py-2 outline-none focus:border-brand-500 sm:px-4 sm:py-3"
-            autoFocus
-          />
+          <div className="relative min-w-0 flex-1">
+            <input
+              aria-label={t('search.search')}
+              type="search"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={suggestions.length > 0}
+              aria-controls="header-product-search-suggestions"
+              aria-activedescendant={activeSuggestionIndex >= 0 ? `header-product-suggestion-${activeSuggestionIndex}` : undefined}
+              value={searchTerm}
+              onChange={(event) => {
+                setSearchTerm(event.target.value)
+                setActiveSuggestionIndex(-1)
+              }}
+              onKeyDown={handleSearchKeyDown}
+              placeholder={t('search.search')}
+              className="w-full rounded-md border border-gray-200 px-3 py-2 outline-none focus:border-brand-500 sm:px-4 sm:py-3"
+              autoFocus
+            />
+            {searchTerm.trim() && (
+              <div className="absolute left-0 right-0 top-full z-50 mt-2 max-h-80 overflow-y-auto overflow-x-hidden rounded-xl border border-gray-200 bg-white shadow-xl">
+                {suggestions.length > 0 ? (
+                  <>
+                    <p className="px-4 pb-2 pt-3 text-xs font-semibold uppercase tracking-wide text-concrete">
+                      {t('productsPage.suggestions')}
+                    </p>
+                    <ul id="header-product-search-suggestions" role="listbox" aria-label={t('productsPage.suggestions')} className="pb-1">
+                      {suggestions.map((product, index) => (
+                        <li key={product.slug} role="presentation">
+                          <button
+                            id={`header-product-suggestion-${index}`}
+                            type="button"
+                            role="option"
+                            aria-selected={activeSuggestionIndex === index}
+                            onMouseEnter={() => setActiveSuggestionIndex(index)}
+                            onClick={() => openProductSuggestion(product)}
+                            className={`flex w-full flex-col items-start px-4 py-3 text-left transition-colors ${activeSuggestionIndex === index ? 'bg-brand-50' : 'hover:bg-gray-50'}`}
+                          >
+                            <span className="font-semibold text-dark">{highlightSearchMatches(product.name, searchTerm)}</span>
+                            <span className="mt-0.5 text-xs text-concrete">
+                              {highlightSearchMatches(t(`categories.${product.categorySlug}`, product.categorySlug), searchTerm)}
+                              {product.shortDescription && (
+                                <> · {highlightSearchMatches(product.shortDescription, searchTerm)}</>
+                              )}
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                ) : (
+                  <p className="px-4 py-4 text-sm text-concrete">{t('productsPage.noSuggestions')}</p>
+                )}
+              </div>
+            )}
+          </div>
 
           <button
             type="submit"

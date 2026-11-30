@@ -9,11 +9,13 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 @RestController
@@ -32,10 +34,11 @@ public class ProductController {
     }
 
     @GetMapping
-    public List<ProductResponse> getAllProducts(
-            @RequestParam(defaultValue = "en") String locale
+    public Page<ProductResponse> getAllProducts(
+            @RequestParam(defaultValue = "en") String locale,
+            @PageableDefault(size = 24) Pageable pageable
     ) {
-        return productService.getAllProducts(locale);
+        return productService.getAllProducts(locale, pageable);
     }
 
     @GetMapping("/{slug}")
