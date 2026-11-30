@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
+import { categorySlugToTarget, productTypeToCategoryKey } from '../../../features/products/utils/productCategoryKeys'
 
 function ProductMegaMenu({ categories, t }) {
   const safeCategories = categories ?? []
@@ -16,7 +17,7 @@ function ProductMegaMenu({ categories, t }) {
     (category) => category.id === activeCategoryId
   )
   const getCategoryName = (category) =>
-    t(`categories.${category.slug}`, category.name || category.slug)
+    t(`categories.${productTypeToCategoryKey(category.slug)}`, category.name || category.slug)
 
   if (!safeCategories.length) return null
 
@@ -34,7 +35,7 @@ function ProductMegaMenu({ categories, t }) {
             {safeCategories.map((category) => (
               <Link
                 key={category.id}
-                to={`/products?category=${category.slug}`}
+                to={categorySlugToTarget(category.slug)}
                 onMouseEnter={() => setActiveCategory(category.id)}
                 onFocus={() => setActiveCategory(category.id)}
                 className={`flex items-center justify-between rounded-md px-4 py-3 text-sm font-semibold transition-colors ${
@@ -61,7 +62,7 @@ function ProductMegaMenu({ categories, t }) {
                 </h3>
 
                 <Link
-                  to={`/products?category=${selectedCategory.slug}`}
+                  to={categorySlugToTarget(selectedCategory.slug)}
                   className="text-sm font-semibold text-brand-700 hover:text-brand-600"
                 >
                   {t('productMenu.viewAll')} →

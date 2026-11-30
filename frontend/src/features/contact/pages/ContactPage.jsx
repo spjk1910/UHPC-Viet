@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import AddressIcon from '../../../assets/icons/AddressIcon'
@@ -6,10 +8,17 @@ import PhoneIcon from '../../../assets/icons/PhoneIcon'
 
 function ContactPage() {
   const { i18n, t } = useTranslation()
+  const [searchParams] = useSearchParams()
+  const isOtherProductInquiry = searchParams.get('type') === 'other-product'
   const locale = i18n.resolvedLanguage?.startsWith('en') ? 'en' : 'vi'
   const footerData = i18n.getResource(locale, 'common', 'footer') ?? {}
   const contactInfo = footerData.contactInfo ?? {}
   const mapQuery = contactInfo.address || 'UHPC Viet'
+
+  useEffect(() => {
+    if (!isOtherProductInquiry) return
+    document.getElementById('contact-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [isOtherProductInquiry])
 
   return (
     <main>
@@ -110,6 +119,11 @@ function ContactPage() {
             className="scroll-mt-28 rounded-2xl bg-light p-6 sm:p-8"
             onSubmit={(event) => event.preventDefault()}
           >
+            {isOtherProductInquiry && (
+              <p role="status" aria-live="polite" className="mb-5 rounded-xl border border-brand-600/20 bg-brand-50 px-4 py-3 text-sm leading-6 text-brand-800">
+                {t('contactPage.otherProductNotice')}
+              </p>
+            )}
             <h2 className="section-title text-2xl sm:text-3xl">
               {t('contactPage.formTitle')}
             </h2>

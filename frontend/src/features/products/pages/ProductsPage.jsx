@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import useProductCatalog from '../hooks/useProductCatalog'
 import ProductCard from '../components/ProductCard'
 import SearchIcon from '../../../assets/icons/SearchIcon'
 import { highlightSearchMatches, normalizeSearchText } from '../utils/productSearch'
+import { categorySlugToTarget, productTypeToCategoryKey } from '../utils/productCategoryKeys'
 
 const PRODUCTS_PER_PAGE = 12
 
@@ -167,19 +168,24 @@ function ProductsPage() {
             >
               {t('productsPage.all')}
             </button>
-            {categories.map((category) => (
-              <button
-                key={category.id}
-                type="button"
-                onClick={() => selectCategory(category.slug)}
-                aria-pressed={selectedCategory === category.slug}
-                className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
-                  selectedCategory === category.slug ? 'border-brand-600 bg-brand-600 text-white' : 'border-gray-200 text-dark hover:border-brand-500'
-                }`}
-              >
-                {t(`categories.${category.slug}`, category.name)}
-              </button>
-            ))}
+            {categories.map((category) => {
+              const label = t(`categories.${productTypeToCategoryKey(category.slug)}`, category.name)
+              const className = `rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
+                selectedCategory === category.slug ? 'border-brand-600 bg-brand-600 text-white' : 'border-gray-200 text-dark hover:border-brand-500'
+              }`
+
+              return (
+                <button
+                  key={category.id}
+                  type="button"
+                  onClick={() => selectCategory(category.slug)}
+                  aria-pressed={selectedCategory === category.slug}
+                  className={className}
+                >
+                  {label}
+                </button>
+              )
+            })}
           </div>
 
           <div
@@ -266,7 +272,7 @@ function ProductsPage() {
             </p>
           )}
 
-          {!isLoading && !error && (
+          {!isLoading && !error && selectedCategory !== 'other' && (
             <p className="mt-6 text-sm text-concrete" aria-live="polite">
               {t('productsPage.results', { count: visibleProducts.length })}
               {searchTerm.trim() && <span> {t('productsPage.forQuery', { query: searchTerm.trim() })}</span>}
@@ -279,11 +285,35 @@ function ProductsPage() {
                 <div key={item} className="h-80 animate-pulse rounded-2xl bg-gray-100" />
               ))}
             </div>
-          ) : visibleProducts.length > 0 ? (
+          ) : visibleProducts.length > 0 || selectedCategory === 'other' ? (
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {pageProducts.map((product) => (
                 <ProductCard key={product.id ?? product.slug} product={product} />
               ))}
+              {selectedCategory === 'other' && (
+                <Link
+                  to={categorySlugToTarget('other')}
+                  className="group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600"
+                >
+                  <span className="block aspect-[4/3] overflow-hidden bg-gray-50">
+                    <img
+                      src="/card_image/other.jpg"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </span>
+                  <span className="block p-5">
+                    <span className="block text-xs font-semibold uppercase tracking-wide text-brand-600">{t('categories.other')}</span>
+                    <span className="mt-2 block font-semibold text-dark">{t('productsPage.otherHelpTitle')}</span>
+                    <span className="mt-2 block text-sm leading-6 text-concrete">{t('productsPage.otherHelpDescription')}</span>
+                    <span className="mt-4 inline-flex text-sm font-semibold text-brand-600">
+                      {t('productsPage.otherHelpAction')} <span className="ml-2" aria-hidden="true">&rarr;</span>
+                    </span>
+                  </span>
+                </Link>
+              )}
             </div>
           ) : (
             <div className="mt-10 rounded-2xl border border-dashed border-gray-300 bg-gray-50 px-6 py-12 text-center">

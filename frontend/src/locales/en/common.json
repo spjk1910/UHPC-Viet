@@ -94,6 +94,7 @@
     "title": "Contact us",
     "informationTitle": "Contact information",
     "formTitle": "Request a consultation",
+    "otherProductNotice": "Looking for a product outside these categories? Contact us and we’ll help you find the right solution.",
     "mapTitle": "UHPC-Việt location map",
     "name": "Full name",
     "phone": "Phone number",
@@ -146,7 +147,10 @@
     "all": "All",
     "search": "Search products",
     "loadError": "Products could not be loaded. Please try again later.",
-    "empty": "No products match your search."
+    "empty": "No products match your search.",
+    "otherHelpTitle": "Looking for something else?",
+    "otherHelpDescription": "Tell us what you need and we’ll help you find the right concrete product.",
+    "otherHelpAction": "Contact our team"
   },
   "productDetail": {
     "notFound": "Product not found",
@@ -270,7 +274,8 @@
   "categories": {
     "spacer": "Spacer",
     "panel": "Panel",
-    "furniture": "Furniture",
-    "other": "Other products"
+    "furniture": "Concrete Tables and Chairs",
+    "concreteMaterial": "Concrete Material",
+    "other": "Other Custom Products"
   }
 }

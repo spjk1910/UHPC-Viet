@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom'
 import { APP_ROUTES } from '../../../config/appRoutes'
 import { deleteProduct, getAdminProducts, signOutAdmin } from '../services/adminService'
 import ProductFormModal from '../components/ProductFormModal'
+import viCommon from '../../../locales/vi/common.json'
+import { productTypeToCategoryKey } from '../../products/utils/productCategoryKeys'
 
 function AdminDashboardPage() {
   const navigate = useNavigate()
@@ -137,12 +139,7 @@ function AdminDashboardPage() {
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{product.productName?.vi || product.productName?.en || product.productId}</p>
                     <p className="text-sm text-concrete">
-                      {product.slug} · {({
-                        SPACER: 'Viên kê bê tông',
-                        PANEL: 'Tấm panel',
-                        FURNITURE: 'Nội thất',
-                        OTHER: 'Sản phẩm khác',
-                      }[product.productType] ?? product.productType)}
+                      {product.slug} · {viCommon.categories[productTypeToCategoryKey(product.productType)] ?? product.productType}
                     </p>
                   </div>
                   <div className="flex gap-2">

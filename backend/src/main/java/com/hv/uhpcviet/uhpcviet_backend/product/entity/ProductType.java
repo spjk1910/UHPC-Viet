@@ -4,5 +4,6 @@ public enum ProductType {
     SPACER,
     PANEL,
     FURNITURE,
+    CONCRETE_MATERIAL,
     OTHER
 }

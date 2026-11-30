@@ -8,16 +8,23 @@ import GearIcon from '../assets/icons/GearIcon'
 import LightbulbIcon from '../assets/icons/LightbulbIcon'
 import ShieldCheckIcon from '../assets/icons/ShieldCheckIcon'
 import CardGridSection from '../shared/components/CardGridSection/CardGridSection'
+import { categoryKeyToSlug, categorySlugToTarget } from '../features/products/utils/productCategoryKeys'
 
 function HomePage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
-  const products = ['spacer', 'panel', 'furniture', 'other'].map((key) => ({
-    key,
-    title: t(`categories.${key}`),
-    to: `/products?category=${key}`,
-    image: `/card_image/${key}.jpg`,
-  }))
+  const locale = i18n.resolvedLanguage?.startsWith('en') ? 'en' : 'vi'
+  const categoryImages = { spacer: 'spacer', panel: 'panel', furniture: 'furniture', other: 'other' }
+  const products = Object.entries(i18n.getResource(locale, 'common', 'categories') ?? {})
+    .map(([key, title]) => {
+      const slug = categoryKeyToSlug(key)
+      return {
+        key,
+        title,
+        to: categorySlugToTarget(slug),
+        image: `/card_image/${categoryImages[key] ?? 'other'}.jpg`,
+      }
+    })
   const applications = [
     { key: 'giga', image: '/card_image/giga.jpg' },
     { key: 'lixil', image: '/card_image/lixil.jpg' },

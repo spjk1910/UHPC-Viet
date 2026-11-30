@@ -11,6 +11,7 @@ import LanguageSwitcher from './LanguageSwitcher'
 import ProductMegaMenu from './ProductMenu'
 import { getProductNavigation } from '../../../features/products/services/productService'
 import { highlightSearchMatches, matchesProductSearch } from '../../../features/products/utils/productSearch'
+import { productTypeToCategoryKey } from '../../../features/products/utils/productCategoryKeys'
 
 function Header() {
   const { t, i18n } = useTranslation()
@@ -66,12 +67,12 @@ function Header() {
           categoryName: i18n.getResource(
             locale,
             'common',
-            `categories.${product.categorySlug}`,
+            `categories.${productTypeToCategoryKey(product.categorySlug)}`,
           ) ?? product.categorySlug,
           searchCategoryName: i18n.getResource(
             alternateLocale,
             'common',
-            `categories.${product.categorySlug}`,
+            `categories.${productTypeToCategoryKey(product.categorySlug)}`,
           ) ?? product.categorySlug,
         })))
       })
@@ -380,7 +381,7 @@ function Header() {
                           >
                             <span className="font-semibold text-dark">{highlightSearchMatches(product.name, searchTerm)}</span>
                             <span className="mt-0.5 text-xs text-concrete">
-                              {highlightSearchMatches(t(`categories.${product.categorySlug}`, product.categorySlug), searchTerm)}
+                              {highlightSearchMatches(t(`categories.${productTypeToCategoryKey(product.categorySlug)}`, product.categorySlug), searchTerm)}
                               {product.shortDescription && (
                                 <> · {highlightSearchMatches(product.shortDescription, searchTerm)}</>
                               )}

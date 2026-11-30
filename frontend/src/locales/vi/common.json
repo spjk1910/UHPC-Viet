@@ -7,7 +7,7 @@
     "about": "Giới Thiệu",
     "products": "Sản Phẩm",
     "project": "Dự Án",
-    "catalogue": "Danh Mục Sản Phẩm",
+    "catalogue": "Catalogue",
     "contact": "Liên Hệ"
   },
   "notFoundPage": {
@@ -94,6 +94,7 @@
     "title": "Liên hệ",
     "informationTitle": "Thông tin liên hệ",
     "formTitle": "Gửi yêu cầu tư vấn",
+    "otherProductNotice": "Bạn đang tìm sản phẩm ngoài các danh mục trên? Hãy liên hệ để chúng tôi tư vấn giải pháp phù hợp.",
     "mapTitle": "Bản đồ vị trí UHPC-Việt",
     "name": "Họ và tên",
     "phone": "Số điện thoại",
@@ -146,7 +147,10 @@
     "all": "Tất cả",
     "search": "Tìm kiếm sản phẩm",
     "loadError": "Không thể tải sản phẩm. Vui lòng thử lại sau.",
-    "empty": "Không có sản phẩm phù hợp với tìm kiếm."
+    "empty": "Không có sản phẩm phù hợp với tìm kiếm.",
+    "otherHelpTitle": "Bạn đang tìm sản phẩm khác?",
+    "otherHelpDescription": "Hãy cho chúng tôi biết nhu cầu của bạn để được tư vấn sản phẩm bê tông phù hợp.",
+    "otherHelpAction": "Liên hệ với chúng tôi"
   },
   "productDetail": {
     "notFound": "Không tìm thấy sản phẩm",
@@ -270,7 +274,8 @@
   "categories": {
     "spacer": "Viên kê bê tông",
     "panel": "Tấm panel",
-    "furniture": "Nội thất",
-    "other": "Sản phẩm khác"
+    "furniture": "Bàn ghế bê tông",
+    "concreteMaterial": "Vật liệu bê tông",
+    "other": "Sản phẩm khác theo yêu cầu"
   }
 }

@@ -7,6 +7,7 @@ import EmailIcon from '../../../assets/icons/EmailIcon'
 import FacebookIcon from '../../../assets/icons/FacebookIcon'
 import PhoneIcon from '../../../assets/icons/PhoneIcon'
 import ZaloIcon from '../../../assets/icons/ZaloIcon'
+import { categoryKeyToSlug, categorySlugToTarget } from '../../../features/products/utils/productCategoryKeys'
 
 function Footer() {
   const { t, i18n } = useTranslation()
@@ -17,7 +18,11 @@ function Footer() {
 
   const localizedCategories = i18n.getResource(locale, 'common', 'categories') ?? {}
   const categories = Object.entries(localizedCategories).map(
-    ([slug, name]) => ({ id: slug, slug, name })
+    ([categoryKey, name]) => ({
+      id: categoryKeyToSlug(categoryKey),
+      slug: categoryKeyToSlug(categoryKey),
+      name,
+    })
   )
 
   const footerData = i18n.getResource(locale, 'common', 'footer') ?? {}
@@ -53,7 +58,7 @@ function Footer() {
             {categories.map((category) => (
               <li key={category.id}>
                 <Link
-                  to={`/products?category=${category.slug}`}
+                  to={categorySlugToTarget(category.slug)}
                   className="text-sm text-gray-300 transition-colors hover:text-white"
                 >
                   {category.name}

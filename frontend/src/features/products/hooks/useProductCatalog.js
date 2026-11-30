@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { getProductNavigation } from '../services/productService'
+import { categoryKeyToSlug, productTypeToCategoryKey } from '../utils/productCategoryKeys'
 
 function useProductCatalog() {
   const { i18n } = useTranslation()
@@ -11,8 +12,8 @@ function useProductCatalog() {
     const localizedCategories = i18n.getResource(locale, 'common', 'categories') ?? {}
 
     return Object.entries(localizedCategories).map(([slug, name]) => ({
-      id: slug,
-      slug,
+      id: categoryKeyToSlug(slug),
+      slug: categoryKeyToSlug(slug),
       name,
       products: [],
     }))
@@ -45,11 +46,11 @@ function useProductCatalog() {
   const products = apiProducts.map((product) => ({
     ...product,
     categorySlug: product.productType,
-    categoryName: i18n.t(`categories.${product.productType}`, product.productType),
+    categoryName: i18n.t(`categories.${productTypeToCategoryKey(product.productType)}`, product.productType),
     searchCategoryName: i18n.getResource(
       alternateLocale,
       'common',
-      `categories.${product.productType}`,
+      `categories.${productTypeToCategoryKey(product.productType)}`,
     ) ?? product.productType,
   }))
   const categories = fallbackCategories.map((category) => ({

@@ -6,6 +6,8 @@ import {
   useState,
 } from "react";
 import CloseIcon from "../../../assets/icons/CloseIcon";
+import viCommon from "../../../locales/vi/common.json";
+import { categoryKeyToProductType } from "../../products/utils/productCategoryKeys";
 
 import {
   createProduct,
@@ -16,7 +18,7 @@ import {
 const EMPTY_PRODUCT = {
   productId: "",
   slug: "",
-  productType: "OTHER",
+  productType: "SPACER",
   productName: { en: "", vi: "" },
   shortDescription: { en: "", vi: "" },
   shortAdvantage: { en: "", vi: "" },
@@ -29,6 +31,18 @@ const EMPTY_PRODUCT = {
 };
 
 const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const PRODUCT_TYPE_OPTIONS = Object.entries(viCommon.categories)
+  .filter(([categoryKey]) => categoryKey !== "other")
+  .map(
+  ([categoryKey, label]) => ({
+    value: categoryKeyToProductType(categoryKey),
+    label,
+  }),
+);
+const VALID_PRODUCT_TYPES = new Set([
+  ...PRODUCT_TYPE_OPTIONS.map(({ value }) => value),
+  "OTHER", // Keep existing products with the legacy type editable.
+]);
 const FIELD_CLASS =
   "mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-brand-600";
 const LOCALIZED_TEXT_FIELDS = [
@@ -266,7 +280,7 @@ function validateProduct(form, products, currentProduct, savedSlug) {
     (product) => product.slug !== currentSlug,
   );
 
-  if (!["SPACER", "PANEL", "FURNITURE", "OTHER"].includes(form.productType)) {
+  if (!VALID_PRODUCT_TYPES.has(form.productType)) {
     errors.productType = "Vui lòng chọn loại sản phẩm hợp lệ.";
   }
 
@@ -1044,16 +1058,18 @@ function ProductFormModal({
                 <select
                   id="product-type"
                   value={form.productType}
-                  onChange={(event) =>
-                    updateField("productType", event.target.value)
-                  }
+                  onChange={(event) => updateField("productType", event.target.value)}
                   aria-invalid={Boolean(fieldErrors.productType)}
                   className={`${FIELD_CLASS} ${fieldErrors.productType ? "border-red-500" : ""}`}
                 >
-                  <option value="SPACER">Viên kê bê tông</option>
-                  <option value="PANEL">Tấm panel</option>
-                  <option value="FURNITURE">Nội thất</option>
-                  <option value="OTHER">Sản phẩm khác</option>
+                  {!PRODUCT_TYPE_OPTIONS.some(({ value }) => value === form.productType) && (
+                    <option value={form.productType} disabled>
+                      Danh mục cũ (sản phẩm hiện có)
+                    </option>
+                  )}
+                  {PRODUCT_TYPE_OPTIONS.map(({ value, label }) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
                 </select>
                 {fieldErrors.productType && (
                   <span className="mt-1 block text-xs text-red-700">
