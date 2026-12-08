@@ -6,6 +6,7 @@ export const APP_ROUTES = Object.freeze({
   projects: '/projects',
   catalogue: '/catalogue',
   contact: '/contact',
+  privacyPolicy: '/privacy-policy',
   admin: '/admin',
   adminDashboard: '/admin/dashboard',
 })

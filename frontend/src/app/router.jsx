@@ -8,6 +8,7 @@ import HomePage from '../pages/HomePage'
 import AboutPage from '../pages/AboutPage'
 import NotFoundPage from '../pages/NotFoundPage'
 import CataloguePage from '../pages/CataloguePage'
+import PrivacyPolicyPage from '../pages/PrivacyPolicyPage'
 
 import ProductsPage from '../features/products/pages/ProductsPage'
 import ProductDetailPage from '../features/products/pages/ProductDetailPage'
@@ -40,6 +41,7 @@ export function AppRouter() {
           <Route path={APP_ROUTES.projects} element={<ProjectsPage/>} />
           <Route path={APP_ROUTES.catalogue} element={<CataloguePage/>} />
           <Route path={APP_ROUTES.contact} element={<ContactPage />} />
+          <Route path={APP_ROUTES.privacyPolicy} element={<PrivacyPolicyPage />} />
         </Route>
 
         <Route path={APP_ROUTES.admin} element={<AdminSignInPage />} />

@@ -35,6 +35,61 @@
     "open": "Open in new tab",
     "download": "Download PDF"
   },
+  "privacyPolicyPage": {
+    "eyebrow": "Legal information",
+    "title": "Privacy Policy",
+    "updatedAt": "Last updated: December 8, 2026",
+    "introduction": "This policy explains how UHPC-Việt handles information when you use this website. It describes the website's current practices and will be updated if those practices change.",
+    "sections": {
+      "information": {
+        "title": "Information we receive",
+        "paragraphs": [
+          "When you contact us, submit an inquiry or quote request, or otherwise communicate with us, we may collect information you provide, such as your name, contact details, project requirements, and message.",
+          "This website stores your language preference in your browser's local storage so it can remember your choice on a later visit."
+        ]
+      },
+      "use": {
+        "title": "How we use information",
+        "paragraphs": [
+          "Information you send directly is used to answer questions, provide product guidance, or discuss your request. We keep it only for as long as needed for communication and related obligations."
+        ]
+      },
+      "sharing": {
+        "title": "Sharing information",
+        "paragraphs": [
+          "We do not sell your personal information. We disclose it only when needed to fulfill your request, with your consent, or when required by law."
+        ]
+      },
+      "thirdParty": {
+        "title": "Third-party services",
+        "paragraphs": [
+          "The contact page embeds Google Maps. When you open that page, your browser may connect to Google, which may process technical data under Google's privacy policy. You can review Google's policy on its website."
+        ]
+      },
+      "security": {
+        "title": "Information security",
+        "paragraphs": [
+          "We take appropriate measures to limit unauthorized access, use, or disclosure of information. However, no method of electronic transmission or storage can be guaranteed to be completely secure."
+        ]
+      },
+      "rights": {
+        "title": "Your choices and requests",
+        "paragraphs": [
+          "You may request access to, correction of, or deletion of personal information you have sent directly to us, where permitted by applicable law. Please contact us using the details below."
+        ]
+      },
+      "changes": {
+        "title": "Changes to this policy",
+        "paragraphs": [
+          "We may update this policy as our website practices or legal requirements change. The latest update date is shown at the top of this page."
+        ]
+      }
+    },
+    "contact": {
+      "title": "Privacy questions",
+      "description": "For questions or requests relating to personal information, please contact UHPC-Việt:"
+    }
+  },
   "aboutPage": {
     "hero": {
       "eyebrow": "About us",
@@ -252,6 +307,7 @@
     "products": "PRODUCTS",
     "quickLinks": "QUICK LINKS",
     "contact": "CONTACT",
+    "privacyPolicy": "Privacy Policy",
     "copyright": "All rights reserved.",
     "contactInfo": {
       "phone": "0909296778",

@@ -90,6 +90,11 @@ function Footer() {
                 {t('navigation.catalogue')}
               </Link>
             </li>
+            <li>
+              <Link to="/privacy-policy" className="text-sm text-gray-300 hover:text-white">
+                {t('footer.privacyPolicy')}
+              </Link>
+            </li>
           </ul>
         </div>
 

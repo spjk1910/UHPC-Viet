@@ -35,6 +35,61 @@
     "open": "Mở tab mới",
     "download": "Tải PDF"
   },
+  "privacyPolicyPage": {
+    "eyebrow": "Thông tin pháp lý",
+    "title": "Chính sách quyền riêng tư",
+    "updatedAt": "Cập nhật lần cuối: 08/12/2026",
+    "introduction": "Chính sách này giải thích cách UHPC-Việt xử lý thông tin khi bạn sử dụng website. Chúng tôi chỉ mô tả các hoạt động hiện tại của website và sẽ cập nhật nội dung này nếu cách xử lý thông tin thay đổi.",
+    "sections": {
+      "information": {
+        "title": "Thông tin chúng tôi tiếp nhận",
+        "paragraphs": [
+          "Khi bạn liên hệ, gửi yêu cầu tư vấn hoặc báo giá, hoặc trao đổi với chúng tôi bằng cách khác, chúng tôi có thể tiếp nhận thông tin bạn cung cấp như họ tên, thông tin liên hệ, yêu cầu về dự án và nội dung tin nhắn.",
+          "Website lưu lựa chọn ngôn ngữ của bạn trong bộ nhớ cục bộ (local storage) của trình duyệt để ghi nhớ ngôn ngữ ở lần truy cập tiếp theo."
+        ]
+      },
+      "use": {
+        "title": "Cách chúng tôi sử dụng thông tin",
+        "paragraphs": [
+          "Thông tin bạn gửi trực tiếp được sử dụng để trả lời câu hỏi, tư vấn sản phẩm hoặc trao đổi về yêu cầu của bạn. Chúng tôi chỉ giữ thông tin trong thời gian cần thiết cho mục đích liên hệ và các nghĩa vụ liên quan."
+        ]
+      },
+      "sharing": {
+        "title": "Chia sẻ thông tin",
+        "paragraphs": [
+          "Chúng tôi không bán thông tin cá nhân của bạn. Thông tin chỉ được cung cấp khi cần thiết để đáp ứng yêu cầu của bạn, theo sự đồng ý của bạn hoặc khi pháp luật yêu cầu."
+        ]
+      },
+      "thirdParty": {
+        "title": "Dịch vụ của bên thứ ba",
+        "paragraphs": [
+          "Trang liên hệ nhúng bản đồ Google Maps. Khi mở trang này, trình duyệt của bạn có thể kết nối với Google và Google có thể xử lý dữ liệu kỹ thuật theo chính sách quyền riêng tư của Google. Bạn có thể xem chính sách của Google trên website của họ."
+        ]
+      },
+      "security": {
+        "title": "Bảo mật thông tin",
+        "paragraphs": [
+          "Chúng tôi áp dụng các biện pháp phù hợp để hạn chế truy cập, sử dụng hoặc tiết lộ thông tin trái phép. Tuy nhiên, không có phương thức truyền tải hoặc lưu trữ điện tử nào đảm bảo an toàn tuyệt đối."
+        ]
+      },
+      "rights": {
+        "title": "Lựa chọn và yêu cầu của bạn",
+        "paragraphs": [
+          "Bạn có thể yêu cầu xem, sửa hoặc xóa thông tin cá nhân mà bạn đã gửi trực tiếp cho chúng tôi, trong phạm vi pháp luật hiện hành cho phép. Vui lòng liên hệ qua thông tin bên dưới để gửi yêu cầu."
+        ]
+      },
+      "changes": {
+        "title": "Thay đổi chính sách",
+        "paragraphs": [
+          "Chúng tôi có thể cập nhật chính sách này khi hoạt động của website hoặc yêu cầu pháp luật thay đổi. Ngày cập nhật gần nhất sẽ được hiển thị ở đầu trang."
+        ]
+      }
+    },
+    "contact": {
+      "title": "Liên hệ về quyền riêng tư",
+      "description": "Nếu bạn có câu hỏi hoặc yêu cầu liên quan đến thông tin cá nhân, vui lòng liên hệ UHPC-Việt:"
+    }
+  },
   "aboutPage": {
     "hero": {
       "eyebrow": "Về chúng tôi",
@@ -252,6 +307,7 @@
     "products": "SẢN PHẨM",
     "quickLinks": "LIÊN KẾT",
     "contact": "LIÊN HỆ",
+    "privacyPolicy": "Chính sách quyền riêng tư",
     "copyright": "Tất cả quyền được bảo lưu.",
     "contactInfo": {
       "phone": "0909296778",
