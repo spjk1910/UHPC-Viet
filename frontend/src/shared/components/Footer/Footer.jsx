@@ -1,16 +1,15 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
-import logo from '../../../assets/images/logo/uhpc-viet_logo.png'
 import AddressIcon from '../../../assets/icons/AddressIcon'
-import EmailIcon from '../../../assets/icons/EmailIcon'
-import FacebookIcon from '../../../assets/icons/FacebookIcon'
 import PhoneIcon from '../../../assets/icons/PhoneIcon'
 import ZaloIcon from '../../../assets/icons/ZaloIcon'
 import { categoryKeyToSlug, categorySlugToTarget } from '../../../features/products/utils/productCategoryKeys'
+import { useContentImages } from '../../../features/contentImages/ContentImagesContext'
 
 function Footer() {
   const { t, i18n } = useTranslation()
+  const { images } = useContentImages()
 
   const locale = i18n.resolvedLanguage?.startsWith('en')
     ? 'en'
@@ -36,11 +35,15 @@ function Footer() {
         {/* Company */}
         <div className="flex w-full flex-col items-center justify-self-center text-center sm:col-span-2 lg:col-span-3">
           <Link to="/" className="mx-auto inline-block">
-            <img
-              src={logo}
-              alt="UHPCViet"
-              className="mx-auto h-14 w-auto object-contain"
-            />
+            {images['brand-logo'] ? (
+              <img
+                src={images['brand-logo']}
+                alt="UHPCViet"
+                className="mx-auto h-14 w-auto object-contain"
+              />
+            ) : (
+              <span className="text-xl font-extrabold tracking-tight text-white">UHPC-Việt</span>
+            )}
           </Link>
 
           <p className="mx-auto mt-3 max-w-xs text-base leading-7 text-gray-300">
@@ -114,15 +117,6 @@ function Footer() {
               </li>
             )}
 
-            {footerData.contactInfo?.email && (
-              <li className="flex items-start gap-3">
-                <EmailIcon />
-                <a href={`mailto:${footerData.contactInfo.email}`} className="break-words transition-colors hover:text-white">
-                  {footerData.contactInfo.email}
-                </a>
-              </li>
-            )}
-
             {footerData.contactInfo?.address && (
               <li className="flex items-start gap-3 leading-6">
                 <AddressIcon />
@@ -162,25 +156,6 @@ function Footer() {
               </span>
             )}
 
-            {footerData.social?.facebookUrl ? (
-              <a
-                href={footerData.social.facebookUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Facebook"
-                className="text-white transition-opacity hover:opacity-70"
-              >
-                <FacebookIcon />
-              </a>
-            ) : (
-              <span
-                aria-label="Facebook unavailable"
-                aria-disabled="true"
-                className="cursor-not-allowed opacity-40"
-              >
-                <FacebookIcon />
-              </span>
-            )}
           </div>
         </div>
       </div>

@@ -21,6 +21,7 @@ services:
       retries: 10
 
   backend:
+    image: uhpcviet-backend:local
     build:
       context: ./backend
       dockerfile: Dockerfile
@@ -41,15 +42,13 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
 
-      MINIO_ENDPOINT: ${MINIO_ENDPOINT}
-      MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL:-http://localhost:9000}
-      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY}
-      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
-      MINIO_BUCKET: ${MINIO_BUCKET:-uhpcviet-products}
+      IMAGE_STORAGE_DIRECTORY: /app/web_image
 
     depends_on:
       db:
         condition: service_healthy
+    volumes:
+      - ./web_image:/app/web_image
 
   frontend:
     build:

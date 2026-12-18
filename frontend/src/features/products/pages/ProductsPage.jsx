@@ -7,6 +7,8 @@ import ProductCard from '../components/ProductCard'
 import SearchIcon from '../../../assets/icons/SearchIcon'
 import { highlightSearchMatches, normalizeSearchText } from '../utils/productSearch'
 import { categorySlugToTarget, productTypeToCategoryKey } from '../utils/productCategoryKeys'
+import ImagePlaceholder from '../../../shared/components/ImagePlaceholder/ImagePlaceholder'
+import { useContentImages } from '../../contentImages/ContentImagesContext'
 
 const PRODUCTS_PER_PAGE = 12
 
@@ -14,6 +16,7 @@ function ProductsPage() {
   const { t } = useTranslation()
   const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
+  const { images } = useContentImages()
   const { categories, products, isLoading, error } = useProductCatalog()
   const [suggestionsOpen, setSuggestionsOpen] = useState(false)
   const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1)
@@ -126,12 +129,15 @@ function ProductsPage() {
   return (
     <main>
       <section className="relative isolate overflow-hidden">
-        <img
-          src="/background_image/product_herosection"
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
-        />
+        {images['products-hero'] && (
+          <img
+            src={images['products-hero']}
+            alt=""
+            aria-hidden="true"
+            fetchPriority="high"
+            className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
+          />
+        )}
         <div
           aria-hidden="true"
           className="absolute inset-0 -z-10 bg-gradient-to-r from-white/95 via-white/85 to-white/15"
@@ -296,13 +302,17 @@ function ProductsPage() {
                   className="group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600"
                 >
                   <span className="block aspect-[4/3] overflow-hidden bg-gray-50">
-                    <img
-                      src="/card_image/other.jpg"
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
+                    {images['category-other'] ? (
+                      <img
+                        src={images['category-other']}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    ) : (
+                      <ImagePlaceholder label={t('categories.other')} className="h-full min-h-0" />
+                    )}
                   </span>
                   <span className="block p-5">
                     <span className="block text-xs font-semibold uppercase tracking-wide text-brand-600">{t('categories.other')}</span>

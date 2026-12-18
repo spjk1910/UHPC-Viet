@@ -850,6 +850,13 @@ function ProductFormModal({
       setError("Vui lòng sửa các trường được đánh dấu.");
       return;
     }
+    if (imageFile && !/^[A-Za-z0-9_-]{1,100}$/.test(form.productId.trim())) {
+      setFieldErrors({
+        productId: "Mã sản phẩm dùng để đặt tên ảnh chỉ được chứa chữ cái, chữ số, dấu gạch dưới và gạch nối.",
+      });
+      setError("Vui lòng sửa mã sản phẩm trước khi tải ảnh lên.");
+      return;
+    }
 
     const payload = toProductPayload({
       ...form,

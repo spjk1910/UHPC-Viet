@@ -2,6 +2,9 @@
   "accessibility": {
     "skipToContent": "Chuyển đến nội dung chính"
   },
+  "websiteImages": {
+    "loadError": "Không thể tải ảnh website. Vui lòng tải lại trang."
+  },
   "navigation": {
     "home": "Trang Chủ",
     "about": "Giới Thiệu",
@@ -153,8 +156,14 @@
     "mapTitle": "Bản đồ vị trí UHPC-Việt",
     "name": "Họ và tên",
     "phone": "Số điện thoại",
+    "phoneInvalid": "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0.",
+    "email": "Địa chỉ email",
+    "emailInvalid": "Địa chỉ email không đúng định dạng.",
     "message": "Nội dung cần tư vấn",
-    "submit": "Gửi yêu cầu"
+    "submit": "Gửi yêu cầu",
+    "submitting": "Đang gửi...",
+    "success": "Yêu cầu của bạn đã được gửi thành công.",
+    "error": "Không thể gửi yêu cầu. Vui lòng thử lại."
   },
   "projectsPage": {
     "eyebrow": "Dự án của chúng tôi",
@@ -165,23 +174,9 @@
       "contractor": "Nhà thầu",
       "products": "Sản phẩm"
     },
-    "items": {
-      "giga": {
-        "location": "Thủ Đức – TP.HCM",
-        "contractor": "Thuận Việt",
-        "products": "Viên kê bê tông"
-      },
-      "lixil": {
-        "location": "Đồng Nai – TP.HCM",
-        "contractor": "Nhật Bản",
-        "products": "Viên kê bê tông, nắp đan thoát nước"
-      },
-      "olympus": {
-        "location": "Đồng Nai – TP.HCM",
-        "contractor": "Nhật Bản",
-        "products": "Viên kê bê tông, nắp đan thoát nước"
-      }
-    }
+    "loading": "Đang tải dự án...",
+    "loadError": "Không thể tải dự án. Vui lòng thử lại sau.",
+    "empty": "Chưa có dự án nào."
   },
   "productsPage": {
     "suggestions": "Sản phẩm gợi ý",
@@ -283,12 +278,7 @@
     "applications": {
       "eyebrow": "Ứng dụng",
       "title": "Bê tông cho những công trình thực tế",
-      "action": "Xem dự án",
-      "items": {
-        "giga": "Trung tâm thương mại Gigamall",
-        "lixil": "Nhà máy Lixil",
-        "olympus": "Nhà máy Olympus"
-      }
+      "action": "Xem dự án"
     },
     "contact": {
       "eyebrow": "Cùng hợp tác",
@@ -311,17 +301,14 @@
     "copyright": "Tất cả quyền được bảo lưu.",
     "contactInfo": {
       "phone": "0909296778",
-      "email": "uhpc-viet@hoangvinh.vn",
       "address": "569/130 Đường Lê Trọng Tấn, Phường Bình Hưng Hòa, Thành phố Hồ Chí Minh"
     },
     "social": {
-      "zaloUrl": "",
-      "facebookUrl": ""
+      "zaloUrl": ""
     },
     "contactBubble": {
       "hotline": "Hotline hỗ trợ",
       "zalo": "Liên hệ qua Zalo",
-      "email": "Gửi Email",
       "open": "Mở tùy chọn liên hệ",
       "close": "Đóng tùy chọn liên hệ",
       "backToTop": "Lên đầu trang"

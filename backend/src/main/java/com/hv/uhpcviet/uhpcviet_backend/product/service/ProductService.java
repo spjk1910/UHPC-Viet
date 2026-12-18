@@ -95,7 +95,8 @@ public class ProductService {
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
 
         String previousImageUrl = product.getImageUrl();
-        String newImageUrl = productImageStorageService.store(image);
+        String newImageUrl = productImageStorageService.store(
+                image, "products", product.getProductId());
         product.setImageUrl(newImageUrl);
         scheduleImageReplacementCleanup(previousImageUrl, newImageUrl, product.getProductId());
         Product updated = productRepository.save(product);
@@ -123,7 +124,7 @@ public class ProductService {
                 request.shortAdvantage(),
                 request.description(),
                 request.guide(),
-                request.imageUrl(),
+                productImageStorageService.toStorageImagePath(request.imageUrl()),
                 request.slug(),
                 request.multipleVariant(),
                 request.selectionName());
@@ -160,7 +161,7 @@ public class ProductService {
         product.setDescription(request.description());
         product.setGuide(request.guide());
         String previousImageUrl = product.getImageUrl();
-        product.setImageUrl(request.imageUrl());
+        product.setImageUrl(productImageStorageService.toStorageImagePath(request.imageUrl()));
         product.setMultipleVariant(request.multipleVariant());
         product.setSelectionName(request.selectionName());
         replaceModels(product, request.models());
@@ -191,14 +192,17 @@ public class ProductService {
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
-                if (previousImageUrl != null && !previousImageIsShared) {
+                if (previousImageUrl != null
+                        && !previousImageIsShared
+                        && !Objects.equals(previousImageUrl, newImageUrl)) {
                     cleanupImage(previousImageUrl, productId);
                 }
             }
 
             @Override
             public void afterCompletion(int status) {
-                if (status == STATUS_ROLLED_BACK) {
+                if (status == STATUS_ROLLED_BACK
+                        && !Objects.equals(previousImageUrl, newImageUrl)) {
                     cleanupImage(newImageUrl, productId);
                 }
             }

@@ -1,6 +1,9 @@
 .env
-minio/minio.license
-
+/web_image/**
+!/web_image/products/
+!/web_image/products/.gitkeep
+!/web_image/content/
+!/web_image/content/.gitkeep
 # Java / Maven
 backend/target/
 backend/.mvn/wrapper/maven-wrapper.jar

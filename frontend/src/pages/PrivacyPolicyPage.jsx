@@ -53,11 +53,6 @@ function PrivacyPolicyPage() {
             {t('privacyPolicyPage.contact.description')}
           </p>
           <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-brand-700">
-            {contactInfo.email && (
-              <a className="underline underline-offset-4" href={`mailto:${contactInfo.email}`}>
-                {contactInfo.email}
-              </a>
-            )}
             {contactInfo.phone && (
               <a className="underline underline-offset-4" href={`tel:${contactInfo.phone}`}>
                 {contactInfo.phone}

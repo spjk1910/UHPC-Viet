@@ -6,6 +6,7 @@ import useProductCatalog from '../hooks/useProductCatalog'
 import ProductCard from '../components/ProductCard'
 import ImagePlaceholder from '../../../shared/components/ImagePlaceholder/ImagePlaceholder'
 import CloseIcon from '../../../assets/icons/CloseIcon'
+import { submitContactInquiry } from '../../contact/services/contactService'
 
 function ProductDetailPage() {
   const { t, i18n } = useTranslation()
@@ -13,6 +14,9 @@ function ProductDetailPage() {
   const [activeTab, setActiveTab] = useState('description')
   const [isImageOpen, setIsImageOpen] = useState(false)
   const [isQuoteOpen, setIsQuoteOpen] = useState(false)
+  const [quoteSubmissionState, setQuoteSubmissionState] = useState('idle')
+  const [emailInvalid, setEmailInvalid] = useState(false)
+  const [phoneInvalid, setPhoneInvalid] = useState(false)
   const imageCloseButtonRef = useRef(null)
   const [selectedModelSelection, setSelectedModelSelection] = useState({
     productSlug: '',
@@ -88,6 +92,25 @@ function ProductDetailPage() {
   const relatedProducts = products
     .filter((item) => item.slug !== slug && item.categorySlug === product?.categorySlug)
     .slice(0, 4)
+
+  async function handleQuoteSubmit(event) {
+    event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+    setQuoteSubmissionState('submitting')
+
+    try {
+      await submitContactInquiry({
+        name: String(formData.get('name') ?? ''),
+        phone: String(formData.get('phone') ?? ''),
+        email: String(formData.get('email') ?? ''),
+        message: String(formData.get('message') ?? ''),
+        productName: `${product.name}${selectedModel ? ` - ${getModelName(selectedModel)}` : ''}`,
+      })
+      setQuoteSubmissionState('success')
+    } catch {
+      setQuoteSubmissionState('error')
+    }
+  }
 
   if (isLoading) {
     return <main className="site-container py-20"><div className="h-96 animate-pulse rounded-3xl bg-gray-100" /></main>
@@ -196,7 +219,11 @@ function ProductDetailPage() {
 
               <button
                 type="button"
-                onClick={() => setIsQuoteOpen(true)}
+                onClick={() => {
+                  setEmailInvalid(false)
+                  setPhoneInvalid(false)
+                  setIsQuoteOpen(true)
+                }}
                 className="mt-8 inline-flex rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
               >
                 {t('productDetail.requestQuote')} →
@@ -335,7 +362,11 @@ function ProductDetailPage() {
           className="fixed inset-0 z-50 flex items-center justify-center bg-dark/50 p-4"
           role="presentation"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setIsQuoteOpen(false)
+            if (event.target === event.currentTarget) {
+              setIsQuoteOpen(false)
+              setEmailInvalid(false)
+              setPhoneInvalid(false)
+            }
           }}
         >
           <div
@@ -356,7 +387,11 @@ function ProductDetailPage() {
 
               <button
                 type="button"
-                onClick={() => setIsQuoteOpen(false)}
+                onClick={() => {
+                  setIsQuoteOpen(false)
+                  setEmailInvalid(false)
+                  setPhoneInvalid(false)
+                }}
                 className="rounded-md p-1 text-concrete hover:text-dark"
                 aria-label={t('productDetail.closeQuote')}
               >
@@ -364,7 +399,7 @@ function ProductDetailPage() {
               </button>
             </div>
 
-            <form className="mt-6 space-y-4" onSubmit={(event) => event.preventDefault()}>
+            <form className="mt-6 space-y-4" onSubmit={handleQuoteSubmit}>
               <label className="block text-sm font-medium text-dark">
                 {t('productDetail.selectedProduct')}
                 <input
@@ -376,21 +411,82 @@ function ProductDetailPage() {
 
               <label className="block text-sm font-medium text-dark">
                 {t('contactPage.name')} <span className="text-red-500">*</span>
-                <input required name="name" type="text" className="mt-2 w-full rounded-lg border border-gray-200 px-4 py-3 outline-none focus:border-brand-500" />
+                <input required name="name" type="text" maxLength={120} className="mt-2 w-full rounded-lg border border-gray-200 px-4 py-3 outline-none focus:border-brand-500" />
+              </label>
+
+              <label className="block text-sm font-medium text-dark">
+                {t('contactPage.email')} <span className="text-red-500">*</span>
+                {emailInvalid && (
+                  <span id="product-email-error" role="alert" className="mt-1 block text-xs font-normal text-red-700">
+                    {t('contactPage.emailInvalid')}
+                  </span>
+                )}
+                <input
+                  required
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  maxLength={254}
+                  aria-invalid={emailInvalid}
+                  aria-describedby={emailInvalid ? 'product-email-error' : undefined}
+                  onChange={(event) => {
+                    setEmailInvalid(Boolean(event.currentTarget.value) && event.currentTarget.validity.typeMismatch)
+                  }}
+                  onBlur={(event) => {
+                    setEmailInvalid(Boolean(event.currentTarget.value) && event.currentTarget.validity.typeMismatch)
+                  }}
+                  className="mt-2 w-full rounded-lg border border-gray-200 px-4 py-3 outline-none focus:border-brand-500"
+                />
               </label>
 
               <label className="block text-sm font-medium text-dark">
                 {t('contactPage.phone')} <span className="text-red-500">*</span>
-                <input required name="phone" type="tel" className="mt-2 w-full rounded-lg border border-gray-200 px-4 py-3 outline-none focus:border-brand-500" />
+                {phoneInvalid && (
+                  <span id="product-phone-error" role="alert" className="mt-1 block text-xs font-normal text-red-700">
+                    {t('contactPage.phoneInvalid')}
+                  </span>
+                )}
+                <input
+                  required
+                  name="phone"
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel-national"
+                  pattern="0[0-9]{9}"
+                  maxLength={10}
+                  aria-invalid={phoneInvalid}
+                  aria-describedby={phoneInvalid ? 'product-phone-error' : undefined}
+                  onChange={(event) => {
+                    setPhoneInvalid(Boolean(event.currentTarget.value) && !event.currentTarget.validity.valid)
+                  }}
+                  onBlur={(event) => {
+                    setPhoneInvalid(Boolean(event.currentTarget.value) && !event.currentTarget.validity.valid)
+                  }}
+                  className="mt-2 w-full rounded-lg border border-gray-200 px-4 py-3 outline-none focus:border-brand-500"
+                />
               </label>
 
               <label className="block text-sm font-medium text-dark">
                 {t('contactPage.message')}
-                <textarea name="message" className="mt-2 min-h-28 w-full resize-y rounded-lg border border-gray-200 px-4 py-3 outline-none focus:border-brand-500" />
+                <textarea name="message" maxLength={5000} className="mt-2 min-h-28 w-full resize-y rounded-lg border border-gray-200 px-4 py-3 outline-none focus:border-brand-500" />
               </label>
 
-              <button type="submit" className="w-full rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-700">
-                {t('contactPage.submit')} →
+              {quoteSubmissionState !== 'idle' && (
+                <p
+                  role={quoteSubmissionState === 'error' ? 'alert' : 'status'}
+                  aria-live="polite"
+                  className={`text-sm ${
+                    quoteSubmissionState === 'error' ? 'text-red-700' : 'text-brand-700'
+                  }`}
+                >
+                  {t(`contactPage.${quoteSubmissionState}`)}
+                </p>
+              )}
+
+              <button type="submit" disabled={quoteSubmissionState === 'submitting'} className="w-full rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-700 disabled:cursor-wait disabled:opacity-70">
+                {quoteSubmissionState === 'submitting'
+                  ? t('contactPage.submitting')
+                  : t('contactPage.submit')} →
               </button>
             </form>
           </div>

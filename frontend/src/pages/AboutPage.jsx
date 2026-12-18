@@ -5,6 +5,8 @@ import CheckCircleIcon from '../assets/icons/CheckCircleIcon'
 import DiamondIcon from '../assets/icons/DiamondIcon'
 import LightbulbIcon from '../assets/icons/LightbulbIcon'
 import ShieldCheckIcon from '../assets/icons/ShieldCheckIcon'
+import ImagePlaceholder from '../shared/components/ImagePlaceholder/ImagePlaceholder'
+import { useContentImages } from '../features/contentImages/ContentImagesContext'
 
 const coreValues = [
   { key: 'quality', Icon: ShieldCheckIcon },
@@ -15,17 +17,20 @@ const coreValues = [
 
 function AboutPage() {
   const { t } = useTranslation()
+  const { images } = useContentImages()
 
   return (
     <main>
       <section className="relative isolate overflow-hidden bg-light">
-        <img
-          src="/background_image/aboutus_herosection.jpg"
-          alt=""
-          aria-hidden="true"
-          fetchPriority="high"
-          className="absolute inset-0 -z-20 h-full w-full object-cover object-[58%_center]"
-        />
+        {images['about-hero'] && (
+          <img
+            src={images['about-hero']}
+            alt=""
+            aria-hidden="true"
+            fetchPriority="high"
+            className="absolute inset-0 -z-20 h-full w-full object-cover object-[58%_center]"
+          />
+        )}
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-white/95 via-white/85 to-white/20" />
         <div className="site-container flex min-h-[210px] items-center py-9 sm:min-h-[250px] sm:py-11 md:min-h-[280px]">
           <div className="max-w-2xl">
@@ -65,12 +70,16 @@ function AboutPage() {
               {t('aboutPage.company.detail')}
             </p>
           </div>
-          <img
-            src="/card_image/panel.jpg"
-            alt={t('aboutPage.company.imageAlt')}
-            loading="lazy"
-            className="aspect-[4/3] w-full rounded-lg object-cover"
-          />
+          {images['about-company'] ? (
+            <img
+              src={images['about-company']}
+              alt={t('aboutPage.company.imageAlt')}
+              loading="lazy"
+              className="aspect-[4/3] w-full rounded-lg object-cover"
+            />
+          ) : (
+            <ImagePlaceholder label={t('aboutPage.company.imageAlt')} className="aspect-[4/3] w-full rounded-lg" />
+          )}
         </div>
       </section>
 
@@ -135,12 +144,16 @@ function AboutPage() {
               <span aria-hidden="true">→</span>
             </Link>
           </div>
-          <img
-            src="/card_image/furniture.jpg"
-            alt={t('aboutPage.capabilities.imageAlt')}
-            loading="lazy"
-            className="aspect-[4/3] w-full rounded-lg object-cover"
-          />
+          {images['about-capabilities'] ? (
+            <img
+              src={images['about-capabilities']}
+              alt={t('aboutPage.capabilities.imageAlt')}
+              loading="lazy"
+              className="aspect-[4/3] w-full rounded-lg object-cover"
+            />
+          ) : (
+            <ImagePlaceholder label={t('aboutPage.capabilities.imageAlt')} className="aspect-[4/3] w-full rounded-lg" />
+          )}
         </div>
       </section>
 
@@ -158,7 +171,7 @@ function AboutPage() {
             </p>
           </div>
           <Link
-            to="/contact"
+            to="/contact#contact-form"
             className="inline-flex shrink-0 items-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             {t('aboutPage.contact.action')}

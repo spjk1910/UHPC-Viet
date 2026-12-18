@@ -2,82 +2,99 @@ package com.hv.uhpcviet.uhpcviet_backend.product.service;
 
 import com.hv.uhpcviet.uhpcviet_backend.exception.BadRequestException;
 import com.hv.uhpcviet.uhpcviet_backend.exception.ResourceNotFoundException;
-import io.minio.GetObjectArgs;
-import io.minio.MinioClient;
-import io.minio.PutObjectArgs;
-import io.minio.RemoveObjectArgs;
-import io.minio.errors.ErrorResponseException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.URI;
-import java.util.UUID;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 
 @Service
 public class ProductImageStorageService {
 
     private static final long MAX_IMAGE_SIZE_BYTES = 10L * 1024 * 1024;
-    private static final String PRODUCT_IMAGE_PATH = "/api/products/images/";
+    private static final String MANAGED_IMAGE_PATH = "/api/images/";
+    private static final String IMAGE_ID_PATTERN = "[A-Za-z0-9_-]{1,250}";
 
-    private final MinioClient storageClient;
-    private final String bucket;
-    private final String publicUrl;
+    private final Path storageDirectory;
 
     public ProductImageStorageService(
-            @Value("${minio.endpoint}") String endpoint,
-            @Value("${minio.access-key}") String accessKey,
-            @Value("${minio.secret-key}") String secretKey,
-            @Value("${minio.bucket}") String bucket,
-            @Value("${minio.public-url}") String publicUrl
+            @Value("${image.storage-directory:./web_image}") String storageDirectory
     ) {
-        this.storageClient = MinioClient.builder()
-                .endpoint(endpoint)
-                .credentials(accessKey, secretKey)
-                .build();
-        this.bucket = bucket;
-        this.publicUrl = publicUrl.replaceAll("/+$", "");
+        this.storageDirectory = Path.of(storageDirectory).toAbsolutePath().normalize();
     }
 
-    public String store(MultipartFile image) {
+    public String store(MultipartFile image, String namespace, String imageId) {
         if (image == null || image.isEmpty()) {
             throw new BadRequestException("Image file is required");
         }
         if (image.getSize() > MAX_IMAGE_SIZE_BYTES) {
             throw new BadRequestException("Image must not exceed 10 MB");
         }
+        if (!"products".equals(namespace) && !"content".equals(namespace)) {
+            throw new BadRequestException("Invalid image namespace");
+        }
+        if (imageId == null || !imageId.matches(IMAGE_ID_PATTERN)) {
+            throw new BadRequestException("Image ID may only contain letters, numbers, underscores, and hyphens");
+        }
 
         try {
             byte[] imageBytes = image.getBytes();
             String extension = getImageExtension(image.getContentType(), imageBytes);
-            String objectName = UUID.randomUUID() + extension;
+            String objectName = namespace + "/" + imageId + extension;
+            Path imagePath = filePath(objectName);
+            Files.createDirectories(imagePath.getParent());
+            FileTime previousModifiedTime = null;
+            try {
+                previousModifiedTime = Files.getLastModifiedTime(imagePath);
+            } catch (NoSuchFileException ignored) {
+                // This is a new image path.
+            }
+            Files.write(imagePath, imageBytes);
+            if (previousModifiedTime != null
+                    && Files.getLastModifiedTime(imagePath).toMillis()
+                    <= previousModifiedTime.toMillis()) {
+                Files.setLastModifiedTime(
+                        imagePath, FileTime.fromMillis(previousModifiedTime.toMillis() + 1));
+            }
 
-            storageClient.putObject(
-                    PutObjectArgs.builder()
-                            .bucket(bucket)
-                            .object(objectName)
-                            .stream(new ByteArrayInputStream(imageBytes), imageBytes.length, -1)
-                            .contentType(image.getContentType())
-                            .build());
-
-            return PRODUCT_IMAGE_PATH + objectName;
+            return MANAGED_IMAGE_PATH + objectName;
         } catch (BadRequestException exception) {
             throw exception;
-        } catch (Exception exception) {
-            throw new IllegalStateException("Unable to store product image in MinIO", exception);
+        } catch (IOException exception) {
+            throw new IllegalStateException("Unable to store managed image on disk", exception);
         }
     }
 
     public String toPublicImagePath(String imageUrl) {
-        String objectName = managedObjectName(imageUrl, publicUrl, bucket);
-        return objectName == null ? imageUrl : PRODUCT_IMAGE_PATH + objectName;
+        String objectName = managedObjectName(imageUrl);
+        if (objectName == null) {
+            return imageUrl;
+        }
+
+        String publicPath = MANAGED_IMAGE_PATH + objectName;
+        try {
+            return publicPath + "?v=" + Files.getLastModifiedTime(filePath(objectName)).toMillis();
+        } catch (NoSuchFileException exception) {
+            return publicPath;
+        } catch (IOException exception) {
+            throw new IllegalStateException("Unable to read image metadata from disk", exception);
+        }
+    }
+
+    public String toStorageImagePath(String imageUrl) {
+        String objectName = managedObjectName(imageUrl);
+        return objectName == null ? imageUrl : MANAGED_IMAGE_PATH + objectName;
     }
 
     public String getImageContentType(String objectName) {
         if (!isValidObjectName(objectName)) {
-            throw new ResourceNotFoundException("Product image not found");
+            throw new ResourceNotFoundException("Image not found");
         }
 
         if (objectName.endsWith(".jpg")) {
@@ -91,80 +108,61 @@ public class ProductImageStorageService {
 
     public void copyImageTo(String objectName, OutputStream outputStream) {
         if (!isValidObjectName(objectName)) {
-            throw new ResourceNotFoundException("Product image not found");
+            throw new ResourceNotFoundException("Image not found");
         }
 
-        try (var image = storageClient.getObject(
-                GetObjectArgs.builder()
-                        .bucket(bucket)
-                        .object(objectName)
-                        .build())) {
+        try (InputStream image = Files.newInputStream(filePath(objectName))) {
             image.transferTo(outputStream);
-        } catch (ErrorResponseException exception) {
-            if ("NoSuchKey".equals(exception.errorResponse().code())) {
-                throw new ResourceNotFoundException("Product image not found");
-            }
-            throw new IllegalStateException("Unable to read product image from MinIO", exception);
-        } catch (Exception exception) {
-            throw new IllegalStateException("Unable to read product image from MinIO", exception);
+        } catch (NoSuchFileException exception) {
+            throw new ResourceNotFoundException("Image not found");
+        } catch (IOException exception) {
+            throw new IllegalStateException("Unable to read image from disk", exception);
         }
     }
 
     public void deleteIfManaged(String imageUrl) {
-        String objectName = managedObjectName(imageUrl, publicUrl, bucket);
+        String objectName = managedObjectName(imageUrl);
         if (objectName == null) {
             return;
         }
 
         try {
-            storageClient.removeObject(
-                    RemoveObjectArgs.builder()
-                            .bucket(bucket)
-                            .object(objectName)
-                            .build());
-        } catch (Exception exception) {
-            throw new IllegalStateException("Unable to delete product image from MinIO", exception);
+            Files.deleteIfExists(filePath(objectName));
+        } catch (IOException exception) {
+            throw new IllegalStateException("Unable to delete image from disk", exception);
         }
     }
 
-    static String managedObjectName(String imageUrl, String publicUrl, String bucket) {
+    private Path filePath(String objectName) {
+        if (!isValidObjectName(objectName)) {
+            throw new ResourceNotFoundException("Image not found");
+        }
+        Path imagePath = storageDirectory.resolve(objectName).normalize();
+        if (!imagePath.startsWith(storageDirectory)) {
+            throw new ResourceNotFoundException("Image not found");
+        }
+        return imagePath;
+    }
+
+    static String managedObjectName(String imageUrl) {
         if (imageUrl == null || imageUrl.isBlank()) {
             return null;
         }
 
-        String objectName;
-        if (imageUrl.startsWith(PRODUCT_IMAGE_PATH)) {
-            objectName = imageUrl.substring(PRODUCT_IMAGE_PATH.length());
-        } else {
-            String prefix = publicUrl.replaceAll("/+$", "") + "/" + bucket + "/";
-            if (imageUrl.startsWith(prefix)) {
-                objectName = imageUrl.substring(prefix.length());
-            } else {
-                objectName = objectNameFromBucketUrl(imageUrl, bucket);
-            }
-        }
-
-        return isValidObjectName(objectName) ? objectName : null;
-    }
-
-    private static String objectNameFromBucketUrl(String imageUrl, String bucket) {
-        try {
-            URI uri = URI.create(imageUrl);
-            String scheme = uri.getScheme();
-            if (uri.getHost() == null
-                    || (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme))) {
-                return null;
-            }
-
-            String bucketPath = "/" + bucket + "/";
-            String path = uri.getPath();
-            int bucketIndex = path == null ? -1 : path.lastIndexOf(bucketPath);
-            return bucketIndex < 0
-                    ? null
-                    : path.substring(bucketIndex + bucketPath.length());
-        } catch (IllegalArgumentException exception) {
+        if (!imageUrl.startsWith(MANAGED_IMAGE_PATH)) {
             return null;
         }
+
+        String objectName = imageUrl.substring(MANAGED_IMAGE_PATH.length());
+        int queryIndex = objectName.indexOf('?');
+        int fragmentIndex = objectName.indexOf('#');
+        int suffixIndex = queryIndex < 0
+                ? fragmentIndex
+                : fragmentIndex < 0 ? queryIndex : Math.min(queryIndex, fragmentIndex);
+        if (suffixIndex >= 0) {
+            objectName = objectName.substring(0, suffixIndex);
+        }
+        return isValidObjectName(objectName) ? objectName : null;
     }
 
     private static boolean isValidObjectName(String objectName) {
@@ -183,12 +181,8 @@ public class ProductImageStorageService {
             return false;
         }
 
-        String uuid = objectName.substring(0, extensionIndex);
-        try {
-            return UUID.fromString(uuid).toString().equals(uuid);
-        } catch (IllegalArgumentException exception) {
-            return false;
-        }
+        String baseName = objectName.substring(0, extensionIndex);
+        return baseName.matches("(products|content)/" + IMAGE_ID_PATTERN);
     }
 
     private String getImageExtension(String contentType, byte[] bytes) {

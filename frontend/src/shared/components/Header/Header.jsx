@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
-import logo from '../../../assets/images/logo/uhpc-viet_logo.png'
 import ChevronDownIcon from '../../../assets/icons/ChevronDownIcon'
 import MenuIcon from '../../../assets/icons/MenuIcon'
 import SearchIcon from '../../../assets/icons/SearchIcon'
@@ -12,9 +11,11 @@ import ProductMegaMenu from './ProductMenu'
 import { getProductNavigation } from '../../../features/products/services/productService'
 import { highlightSearchMatches, matchesProductSearch } from '../../../features/products/utils/productSearch'
 import { productTypeToCategoryKey } from '../../../features/products/utils/productCategoryKeys'
+import { useContentImages } from '../../../features/contentImages/ContentImagesContext'
 
 function Header() {
   const { t, i18n } = useTranslation()
+  const { images } = useContentImages()
   const navigate = useNavigate()
 
   const locale = i18n.resolvedLanguage?.startsWith('en')
@@ -148,11 +149,15 @@ function Header() {
 
         {/* Logo */}
         <Link to="/" className="shrink-0" onClick={() => setMobileMenuOpen(false)}>
-          <img
-            src={logo}
-            alt="UHPCViet"
-            className="h-12 w-auto object-contain sm:h-14"
-          />
+          {images['brand-logo'] ? (
+            <img
+              src={images['brand-logo']}
+              alt="UHPCViet"
+              className="h-12 w-auto object-contain sm:h-14"
+            />
+          ) : (
+            <span className="text-xl font-extrabold tracking-tight text-brand-700">UHPC-Việt</span>
+          )}
         </Link>
 
         {/* Desktop navigation */}
@@ -236,7 +241,7 @@ function Header() {
           </button>
 
           <Link
-            to="/contact?type=quote"
+            to="/contact?type=quote#contact-form"
             className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-brand-700 px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-600"
           >
             {t('contactType.contactQuote')}
@@ -323,7 +328,7 @@ function Header() {
               {t('navigation.contact')}
             </NavLink>
             <Link
-              to="/contact?type=quote"
+              to="/contact?type=quote#contact-form"
               onClick={() => setMobileMenuOpen(false)}
               className="mt-2 inline-flex items-center justify-center whitespace-nowrap rounded-full bg-brand-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-600"
             >

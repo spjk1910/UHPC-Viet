@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import ArrowUpIcon from '../../../assets/icons/ArrowUpIcon'
-import EmailIcon from '../../../assets/icons/EmailIcon'
 import PhoneIcon from '../../../assets/icons/PhoneIcon'
 import CloseIcon from '../../../assets/icons/CloseIcon'
 import ZaloIcon from '../../../assets/icons/ZaloIcon'
@@ -91,24 +90,6 @@ function ContactBubble() {
             )}
           </div>
 
-          {contactInfo.email && (
-            <a
-              href={`mailto:${contactInfo.email}`}
-              className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-gray-50"
-            >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-500">
-                <EmailIcon className="h-5 w-5 text-white" />
-              </span>
-              <span className="min-w-0">
-                <span className="block font-semibold text-red-500">
-                  {bubbleLabels.email ?? 'Email'}
-                </span>
-                <span className="block truncate text-sm text-gray-500">
-                  {contactInfo.email}
-                </span>
-              </span>
-            </a>
-          )}
         </div>
       )}
 

@@ -1,13 +1,19 @@
-import { useEffect } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import AddressIcon from '../../../assets/icons/AddressIcon'
-import EmailIcon from '../../../assets/icons/EmailIcon'
 import PhoneIcon from '../../../assets/icons/PhoneIcon'
+import { submitContactInquiry } from '../services/contactService'
+import { useContentImages } from '../../contentImages/ContentImagesContext'
 
 function ContactPage() {
   const { i18n, t } = useTranslation()
+  const { images } = useContentImages()
+  const [submissionState, setSubmissionState] = useState('idle')
+  const [emailInvalid, setEmailInvalid] = useState(false)
+  const [phoneInvalid, setPhoneInvalid] = useState(false)
+  const { hash } = useLocation()
   const [searchParams] = useSearchParams()
   const isOtherProductInquiry = searchParams.get('type') === 'other-product'
   const locale = i18n.resolvedLanguage?.startsWith('en') ? 'en' : 'vi'
@@ -16,20 +22,44 @@ function ContactPage() {
   const mapQuery = contactInfo.address || 'UHPC Viet'
 
   useEffect(() => {
-    if (!isOtherProductInquiry) return
+    if (!isOtherProductInquiry && hash !== '#contact-form') return
     document.getElementById('contact-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }, [isOtherProductInquiry])
+  }, [hash, isOtherProductInquiry])
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const formData = new FormData(form)
+    setSubmissionState('submitting')
+
+    try {
+      await submitContactInquiry({
+        name: String(formData.get('name') ?? ''),
+        phone: String(formData.get('phone') ?? ''),
+        email: String(formData.get('email') ?? ''),
+        message: String(formData.get('message') ?? ''),
+      })
+      form.reset()
+      setEmailInvalid(false)
+      setPhoneInvalid(false)
+      setSubmissionState('success')
+    } catch {
+      setSubmissionState('error')
+    }
+  }
 
   return (
     <main>
       <section aria-labelledby="contact-page-title" className="relative isolate overflow-hidden bg-light">
-        <img
-          src="/background_image/contact_hersection.jpg"
-          alt=""
-          aria-hidden="true"
-          fetchPriority="high"
-          className="absolute inset-0 -z-20 h-full w-full object-cover object-[62%_center]"
-        />
+        {images['contact-hero'] && (
+          <img
+            src={images['contact-hero']}
+            alt=""
+            aria-hidden="true"
+            fetchPriority="high"
+            className="absolute inset-0 -z-20 h-full w-full object-cover object-[62%_center]"
+          />
+        )}
         <div
           aria-hidden="true"
           className="absolute inset-0 -z-10 bg-gradient-to-r from-white/95 via-white/85 to-white/10"
@@ -73,18 +103,6 @@ function ContactPage() {
             </h2>
 
             <div className="mt-8 space-y-5 text-concrete">
-              {contactInfo.email && (
-                <a
-                  href={`mailto:${contactInfo.email}`}
-                  className="flex items-start gap-3 transition-colors hover:text-brand-600"
-                >
-                  <EmailIcon />
-                  <span className="wrap-break-word underline underline-offset-4">
-                    {contactInfo.email}
-                  </span>
-                </a>
-              )}
-
               {contactInfo.phone && (
                 <a
                   href={`tel:${contactInfo.phone}`}
@@ -117,7 +135,7 @@ function ContactPage() {
           <form
             id="contact-form"
             className="scroll-mt-28 rounded-2xl bg-light p-6 sm:p-8"
-            onSubmit={(event) => event.preventDefault()}
+            onSubmit={handleSubmit}
           >
             {isOtherProductInquiry && (
               <p role="status" aria-live="polite" className="mb-5 rounded-xl border border-brand-600/20 bg-brand-50 px-4 py-3 text-sm leading-6 text-brand-800">
@@ -135,17 +153,61 @@ function ContactPage() {
                   required
                   name="name"
                   type="text"
+                  maxLength={120}
                   className="mt-2 w-full rounded-lg border border-gray-200 bg-white px-4 py-3 font-normal outline-none transition-colors focus:border-brand-500"
                   placeholder={t('contactPage.name')}
                 />
               </label>
 
               <label className="block text-sm font-medium text-dark">
+                {t('contactPage.email')} <span className="text-red-500">*</span>
+                {emailInvalid && (
+                  <span id="contact-email-error" role="alert" className="mt-1 block text-xs font-normal text-red-700">
+                    {t('contactPage.emailInvalid')}
+                  </span>
+                )}
+                <input
+                  required
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  maxLength={254}
+                  aria-invalid={emailInvalid}
+                  aria-describedby={emailInvalid ? 'contact-email-error' : undefined}
+                  onChange={(event) => {
+                    setEmailInvalid(Boolean(event.currentTarget.value) && event.currentTarget.validity.typeMismatch)
+                  }}
+                  onBlur={(event) => {
+                    setEmailInvalid(Boolean(event.currentTarget.value) && event.currentTarget.validity.typeMismatch)
+                  }}
+                  className="mt-2 w-full rounded-lg border border-gray-200 bg-white px-4 py-3 font-normal outline-none transition-colors focus:border-brand-500"
+                  placeholder={t('contactPage.email')}
+                />
+              </label>
+
+              <label className="block text-sm font-medium text-dark">
                 {t('contactPage.phone')} <span className="text-red-500">*</span>
+                {phoneInvalid && (
+                  <span id="contact-phone-error" role="alert" className="mt-1 block text-xs font-normal text-red-700">
+                    {t('contactPage.phoneInvalid')}
+                  </span>
+                )}
                 <input
                   required
                   name="phone"
                   type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel-national"
+                  pattern="0[0-9]{9}"
+                  maxLength={10}
+                  aria-invalid={phoneInvalid}
+                  aria-describedby={phoneInvalid ? 'contact-phone-error' : undefined}
+                  onChange={(event) => {
+                    setPhoneInvalid(Boolean(event.currentTarget.value) && !event.currentTarget.validity.valid)
+                  }}
+                  onBlur={(event) => {
+                    setPhoneInvalid(Boolean(event.currentTarget.value) && !event.currentTarget.validity.valid)
+                  }}
                   className="mt-2 w-full rounded-lg border border-gray-200 bg-white px-4 py-3 font-normal outline-none transition-colors focus:border-brand-500"
                   placeholder={t('contactPage.phone')}
                 />
@@ -156,16 +218,32 @@ function ContactPage() {
                 <textarea
                   required
                   name="message"
+                  maxLength={5000}
                   className="mt-2 min-h-36 w-full resize-y rounded-lg border border-gray-200 bg-white px-4 py-3 font-normal outline-none transition-colors focus:border-brand-500"
                   placeholder={t('contactPage.message')}
                 />
               </label>
 
+              {submissionState !== 'idle' && (
+                <p
+                  role={submissionState === 'error' ? 'alert' : 'status'}
+                  aria-live="polite"
+                  className={`text-sm ${
+                    submissionState === 'error' ? 'text-red-700' : 'text-brand-700'
+                  }`}
+                >
+                  {t(`contactPage.${submissionState}`)}
+                </p>
+              )}
+
               <button
                 type="submit"
+                disabled={submissionState === 'submitting'}
                 className="w-full rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700 sm:w-auto"
               >
-                {t('contactPage.submit')} →
+                {submissionState === 'submitting'
+                  ? t('contactPage.submitting')
+                  : t('contactPage.submit')} →
               </button>
             </div>
           </form>

@@ -38,6 +38,7 @@ function AdminSignInPage() {
           <label className="block text-sm font-semibold">
             Tên đăng nhập
             <input
+              name="username"
               autoComplete="username"
               required
               value={username}
@@ -49,6 +50,7 @@ function AdminSignInPage() {
             Mật khẩu
             <div className="relative mt-2">
               <input
+                name="password"
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
                 required

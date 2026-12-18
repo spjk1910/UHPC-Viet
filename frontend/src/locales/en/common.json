@@ -2,6 +2,9 @@
   "accessibility": {
     "skipToContent": "Skip to content"
   },
+  "websiteImages": {
+    "loadError": "Website images couldn't be loaded. Please refresh the page."
+  },
   "navigation": {
     "home": "Home",
     "about": "About Us",
@@ -153,8 +156,14 @@
     "mapTitle": "UHPC-Việt location map",
     "name": "Full name",
     "phone": "Phone number",
+    "phoneInvalid": "Phone number must contain 10 digits and start with 0.",
+    "email": "Email address",
+    "emailInvalid": "Enter a valid email address.",
     "message": "Tell us about your project",
-    "submit": "Send inquiry"
+    "submit": "Send inquiry",
+    "submitting": "Sending...",
+    "success": "Your inquiry was sent successfully.",
+    "error": "Unable to send your inquiry. Please try again."
   },
   "projectsPage": {
     "eyebrow": "Our projects",
@@ -165,23 +174,9 @@
       "contractor": "Contractor",
       "products": "Products"
     },
-    "items": {
-      "giga": {
-        "location": "Thu Duc, Ho Chi Minh City",
-        "contractor": "Thuan Viet",
-        "products": "Concrete spacers"
-      },
-      "lixil": {
-        "location": "Dong Nai, Ho Chi Minh City",
-        "contractor": "Japan",
-        "products": "Concrete spacers, drainage covers"
-      },
-      "olympus": {
-        "location": "Dong Nai, Ho Chi Minh City",
-        "contractor": "Japan",
-        "products": "Concrete spacers, drainage covers"
-      }
-    }
+    "loading": "Loading projects...",
+    "loadError": "Unable to load projects. Please try again later.",
+    "empty": "No projects are available yet."
   },
   "productsPage": {
     "suggestions": "Suggested products",
@@ -283,12 +278,7 @@
     "applications": {
       "eyebrow": "Applications",
       "title": "Concrete made for real projects",
-      "action": "See our projects",
-      "items": {
-        "giga": "Gigamall Shopping Center",
-        "lixil": "Lixil Factory",
-        "olympus": "Olympus Factory"
-      }
+      "action": "See our projects"
     },
     "contact": {
       "eyebrow": "Let`s work together",
@@ -311,17 +301,14 @@
     "copyright": "All rights reserved.",
     "contactInfo": {
       "phone": "0909296778",
-      "email": "uhpc-viet@hoangvinh.vn",
       "address": "569/130 Le Trong Tan Street, Binh Hung Hoa Ward, Ho Chi Minh city"
     },
     "social": {
-      "zaloUrl": "",
-      "facebookUrl": ""
+      "zaloUrl": ""
     },
     "contactBubble": {
       "hotline": "Hotline Support",
       "zalo": "Contact via Zalo",
-      "email": "Send an Email",
       "open": "Open contact options",
       "close": "Close contact options",
       "backToTop": "Back to top"

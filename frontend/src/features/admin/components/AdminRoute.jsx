@@ -1,7 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Navigate } from 'react-router-dom'
-
-import { APP_ROUTES } from '../../../config/appRoutes'
 import { getAdminSession } from '../services/adminService'
 
 function AdminRoute({ children }) {
@@ -27,7 +24,11 @@ function AdminRoute({ children }) {
   }
 
   if (status === 'unauthorized') {
-    return <Navigate to={APP_ROUTES.admin} replace />
+    return (
+      <main className="site-container py-20 text-center">
+        Phiên quản trị đã hết hạn. Nhấn vào thông báo để đăng nhập lại.
+      </main>
+    )
   }
 
   if (status === 'error') {

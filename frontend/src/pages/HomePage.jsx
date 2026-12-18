@@ -1,4 +1,5 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import CheckCircleIcon from '../assets/icons/CheckCircleIcon'
@@ -8,13 +9,27 @@ import GearIcon from '../assets/icons/GearIcon'
 import LightbulbIcon from '../assets/icons/LightbulbIcon'
 import ShieldCheckIcon from '../assets/icons/ShieldCheckIcon'
 import CardGridSection from '../shared/components/CardGridSection/CardGridSection'
+import ImagePlaceholder from '../shared/components/ImagePlaceholder/ImagePlaceholder'
 import { categoryKeyToSlug, categorySlugToTarget } from '../features/products/utils/productCategoryKeys'
+import { useProjects } from '../features/projects/hooks/useProjects'
+import { useContentImages } from '../features/contentImages/ContentImagesContext'
+import { submitContactInquiry } from '../features/contact/services/contactService'
 
 function HomePage() {
   const { t, i18n } = useTranslation()
-  const navigate = useNavigate()
+  const [submissionState, setSubmissionState] = useState('idle')
+  const [emailInvalid, setEmailInvalid] = useState(false)
+  const [phoneInvalid, setPhoneInvalid] = useState(false)
   const locale = i18n.resolvedLanguage?.startsWith('en') ? 'en' : 'vi'
-  const categoryImages = { spacer: 'spacer', panel: 'panel', furniture: 'furniture', other: 'other' }
+  const { projects, error: projectsError } = useProjects(locale)
+  const { images } = useContentImages()
+  const categoryImageSlots = {
+    spacer: 'category-spacer',
+    panel: 'category-panel',
+    furniture: 'category-furniture',
+    concreteMaterial: 'category-concrete-material',
+    other: 'category-other',
+  }
   const products = Object.entries(i18n.getResource(locale, 'common', 'categories') ?? {})
     .map(([key, title]) => {
       const slug = categoryKeyToSlug(key)
@@ -22,18 +37,14 @@ function HomePage() {
         key,
         title,
         to: categorySlugToTarget(slug),
-        image: `/card_image/${categoryImages[key] ?? 'other'}.jpg`,
+        image: images[categoryImageSlots[key]] ?? null,
       }
     })
-  const applications = [
-    { key: 'giga', image: '/card_image/giga.jpg' },
-    { key: 'lixil', image: '/card_image/lixil.jpg' },
-    { key: 'olympus', image: '/card_image/olympus.png' },
-  ].map(({ key, image }) => ({
-    key,
-    title: t(`home.applications.items.${key}`),
-    to: `/projects#${key}`,
-    image,
+  const applications = projects.map((project) => ({
+    key: project.projectId,
+    title: project.name,
+    to: `/projects#${project.projectId}`,
+    image: project.imageUrl,
   }))
   const aboutHighlights = [
     { key: 'quality', Icon: ShieldCheckIcon },
@@ -47,15 +58,40 @@ function HomePage() {
     { key: 'capacity', Icon: FactoryIcon },
   ]
 
+  async function handleContactSubmit(event) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const formData = new FormData(form)
+    setSubmissionState('submitting')
+
+    try {
+      await submitContactInquiry({
+        name: String(formData.get('name') ?? ''),
+        phone: String(formData.get('phone') ?? ''),
+        email: String(formData.get('email') ?? ''),
+        message: String(formData.get('message') ?? ''),
+      })
+      form.reset()
+      setEmailInvalid(false)
+      setPhoneInvalid(false)
+      setSubmissionState('success')
+    } catch {
+      setSubmissionState('error')
+    }
+  }
+
   return (
     <main>
       <section className="relative isolate overflow-hidden">
-        <img
-          src="/background_image/home_herosection.png"
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 -z-20 h-full w-full object-cover object-[62%_center] sm:object-center"
-        />
+        {images['home-hero'] && (
+          <img
+            src={images['home-hero']}
+            alt=""
+            aria-hidden="true"
+            fetchPriority="high"
+            className="absolute inset-0 -z-20 h-full w-full object-cover object-[62%_center] sm:object-center"
+          />
+        )}
         <div
           aria-hidden="true"
           className="absolute inset-0 -z-10 bg-gradient-to-r from-white/95 via-white/80 to-white/10"
@@ -76,7 +112,7 @@ function HomePage() {
               <Link to="/products" className="rounded-full bg-brand-700 px-6 py-3 text-sm font-semibold text-white shadow-md transition duration-200 hover:-translate-y-0.5 hover:bg-brand-600">
                 {t('home.hero.primaryAction')}
               </Link>
-              <Link to="/contact" className="rounded-full border border-brand-700/30 bg-white/75 px-6 py-3 text-sm font-semibold text-brand-700 transition-colors hover:border-brand-600 hover:bg-white">
+              <Link to="/contact#contact-form" className="rounded-full border border-brand-700/30 bg-white/75 px-6 py-3 text-sm font-semibold text-brand-700 transition-colors hover:border-brand-600 hover:bg-white">
                 {t('home.hero.secondaryAction')}
               </Link>
             </div>
@@ -96,12 +132,16 @@ function HomePage() {
 
       <section className="bg-[#f5f5f5] py-8 sm:py-10">
         <div className="site-container grid items-center gap-6 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1.4fr)_minmax(220px,0.9fr)] lg:gap-7">
-          <img
-            src="/background_image/home_aboutus.jpg"
-            alt={t('home.story.imageAlt')}
-            loading="lazy"
-            className="h-52 w-full object-cover sm:h-60 md:h-full md:min-h-52 lg:h-48"
-          />
+          {images['home-story'] ? (
+            <img
+              src={images['home-story']}
+              alt={t('home.story.imageAlt')}
+              loading="lazy"
+              className="h-52 w-full object-cover sm:h-60 md:h-full md:min-h-52 lg:h-48"
+            />
+          ) : (
+            <ImagePlaceholder label={t('home.story.imageAlt')} className="h-52 sm:h-60 md:h-full md:min-h-52 lg:h-48" />
+          )}
 
           <div className="py-2">
             <p className="mb-2 text-base font-extrabold uppercase tracking-[0.14em] text-brand-600">
@@ -184,6 +224,11 @@ function HomePage() {
         imageLabel={t('placehoders')}
         items={applications}
       />
+      {projectsError && (
+        <p role="alert" className="site-container -mt-8 pb-8 text-sm text-red-700">
+          {t('projectsPage.loadError')}
+        </p>
+      )}
 
       <section className="bg-brand-50">
         <div className="site-container grid gap-10 py-14 md:grid-cols-2 md:items-center md:py-20">
@@ -193,35 +238,93 @@ function HomePage() {
             </p>
             <h2 className="section-title">{t('home.contact.title')}</h2>
             <p className="mt-5 section-description">{t('home.contact.description')}</p>
-            <Link to="/contact" className="mt-7 inline-flex rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700">
+            <Link to="/contact#contact-form" className="mt-7 inline-flex rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700">
               {t('home.contact.action')}
             </Link>
           </div>
 
           <form
             className="rounded-3xl bg-white p-5 shadow-sm sm:p-8"
-            onSubmit={(event) => {
-              event.preventDefault()
-              navigate('/contact')
-            }}
+            onSubmit={handleContactSubmit}
           >
             <p className="mb-5 text-lg font-semibold text-dark">{t('home.contact.formTitle')}</p>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="text-sm font-medium text-dark">
                 {t('home.contact.name')} <span className="text-red-500">*</span>
-                <input required name="name" className="mt-2 w-full rounded-lg border border-gray-200 px-4 py-3 font-normal outline-none focus:border-brand-500" placeholder={t('home.contact.name')} />
+                <input required name="name" maxLength={120} className="mt-2 w-full rounded-lg border border-gray-200 px-4 py-3 font-normal outline-none focus:border-brand-500" placeholder={t('home.contact.name')} />
+              </label>
+              <label className="text-sm font-medium text-dark">
+                {t('contactPage.email')} <span className="text-red-500">*</span>
+                {emailInvalid && (
+                  <span id="home-email-error" role="alert" className="mt-1 block text-xs font-normal text-red-700">
+                    {t('contactPage.emailInvalid')}
+                  </span>
+                )}
+                <input
+                  required
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  maxLength={254}
+                  aria-invalid={emailInvalid}
+                  aria-describedby={emailInvalid ? 'home-email-error' : undefined}
+                  onChange={(event) => {
+                    setEmailInvalid(Boolean(event.currentTarget.value) && event.currentTarget.validity.typeMismatch)
+                  }}
+                  onBlur={(event) => {
+                    setEmailInvalid(Boolean(event.currentTarget.value) && event.currentTarget.validity.typeMismatch)
+                  }}
+                  className="mt-2 w-full rounded-lg border border-gray-200 px-4 py-3 font-normal outline-none focus:border-brand-500"
+                  placeholder={t('contactPage.email')}
+                />
               </label>
               <label className="text-sm font-medium text-dark">
                 {t('home.contact.phone')} <span className="text-red-500">*</span>
-                <input required name="phone" className="mt-2 w-full rounded-lg border border-gray-200 px-4 py-3 font-normal outline-none focus:border-brand-500" placeholder={t('home.contact.phone')} />
+                {phoneInvalid && (
+                  <span id="home-phone-error" role="alert" className="mt-1 block text-xs font-normal text-red-700">
+                    {t('contactPage.phoneInvalid')}
+                  </span>
+                )}
+                <input
+                  required
+                  name="phone"
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel-national"
+                  pattern="0[0-9]{9}"
+                  maxLength={10}
+                  aria-invalid={phoneInvalid}
+                  aria-describedby={phoneInvalid ? 'home-phone-error' : undefined}
+                  onChange={(event) => {
+                    setPhoneInvalid(Boolean(event.currentTarget.value) && !event.currentTarget.validity.valid)
+                  }}
+                  onBlur={(event) => {
+                    setPhoneInvalid(Boolean(event.currentTarget.value) && !event.currentTarget.validity.valid)
+                  }}
+                  className="mt-2 w-full rounded-lg border border-gray-200 px-4 py-3 font-normal outline-none focus:border-brand-500"
+                  placeholder={t('home.contact.phone')}
+                />
               </label>
             </div>
             <label className="mt-4 block text-sm font-medium text-dark">
               {t('home.contact.message')} <span className="text-red-500">*</span>
-              <textarea required name="message" className="mt-2 min-h-28 w-full rounded-lg border border-gray-200 px-4 py-3 font-normal outline-none focus:border-brand-500" placeholder={t('home.contact.message')} />
+              <textarea required name="message" maxLength={5000} className="mt-2 min-h-28 w-full rounded-lg border border-gray-200 px-4 py-3 font-normal outline-none focus:border-brand-500" placeholder={t('home.contact.message')} />
             </label>
-            <button type="submit" className="mt-4 flex w-full justify-center rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700">
-              {t('home.contact.submit')}
+            {submissionState !== 'idle' && (
+              <p
+                role={submissionState === 'error' ? 'alert' : 'status'}
+                aria-live="polite"
+                className={`mt-4 text-sm ${
+                  submissionState === 'error' ? 'text-red-700' : 'text-brand-700'
+                }`}
+              >
+                {t(`contactPage.${submissionState}`)}
+              </p>
+            )}
+            <button type="submit" disabled={submissionState === 'submitting'} className="mt-4 flex w-full justify-center rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700 disabled:cursor-wait disabled:opacity-70">
+              {submissionState === 'submitting'
+                ? t('contactPage.submitting')
+                : t('home.contact.submit')}
             </button>
           </form>
         </div>
